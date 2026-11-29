@@ -16,4 +16,5 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
-*.exeCS2Tracker/
+*.exe
+CS2Tracker/
