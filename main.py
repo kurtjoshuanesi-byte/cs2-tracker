@@ -30,8 +30,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-DB_FILE = "accounts.db"
-BACKUP_DIR = "backups"
+# ---------------- APP PATHS ----------------
+def _app_dir() -> str:
+    """Return the directory of the exe (frozen) or the script (dev)."""
+    if getattr(sys, 'frozen', False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+DB_FILE = os.path.join(_app_dir(), "accounts.db")
+BACKUP_DIR = os.path.join(_app_dir(), "backups")
 
 # ---------------- PIN HASHING ----------------
 def hash_pin(pin: str, salt: str | None = None) -> str:
@@ -674,9 +682,36 @@ del "%~f0"
         print(f"Update Error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
+def _find_index_html() -> str:
+    """Find index.html relative to the executable or script location."""
+    # Try current directory first (development mode)
+    if os.path.exists("index.html"):
+        return os.path.abspath("index.html")
+
+    # Try relative to executable/script directory (PyInstaller onedir mode)
+    exe_dir = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, 'frozen', False) else __file__))
+    index_in_exe_dir = os.path.join(exe_dir, "index.html")
+    if os.path.exists(index_in_exe_dir):
+        return index_in_exe_dir
+
+    # Try _internal subfolder (PyInstaller bundles files there)
+    index_internal = os.path.join(exe_dir, "_internal", "index.html")
+    if os.path.exists(index_internal):
+        return index_internal
+
+    # Fallback: try sys._MEIPASS (PyInstaller onefile mode)
+    if getattr(sys, '_MEIPASS', None):
+        index_meipass = os.path.join(sys._MEIPASS, "index.html")
+        if os.path.exists(index_meipass):
+            return index_meipass
+
+    raise FileNotFoundError("index.html not found")
+
+
 @app.get("/", response_class=HTMLResponse)
 def read_root():
-    with open("index.html", "r", encoding="utf-8") as f:
+    index_path = _find_index_html()
+    with open(index_path, "r", encoding="utf-8") as f:
         return f.read()
 
 if __name__ == "__main__":
