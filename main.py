@@ -27,11 +27,11 @@ app.add_middleware(
 # ---------------- APP PATHS ----------------
 def _app_dir() -> str:
     """Return the directory for data files.
-    Priority: exe directory (frozen) or script directory (dev)."""
+    In onefile mode: same as the exe location.
+    In onedir/dev mode: same as script/exe directory."""
     if getattr(sys, 'frozen', False):
         exe_dir = os.path.dirname(os.path.abspath(sys.executable))
-        # If running from dist\CS2Tracker\ (PyInstaller onedir build),
-        # check if accounts.db exists one level up (project root)
+        # Check if accounts.db exists in project root (parent of dist folder)
         root_dir = os.path.dirname(exe_dir)
         if os.path.exists(os.path.join(root_dir, "accounts.db")):
             return root_dir
