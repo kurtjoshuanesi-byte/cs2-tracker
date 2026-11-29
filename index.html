@@ -441,11 +441,39 @@
             document.getElementById('update-status').innerText = "Please wait while the new version is being downloaded...";
             document.getElementById('update-status').classList.remove('text-red-400', 'text-green-400');
 
+            // Try to fetch SHA256 from release assets (if provided in release notes or asset name)
+            let expectedSha256 = null;
+            try {
+                const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
+                if (res.ok) {
+                    const data = await res.json();
+                    // Look for SHA256 in asset name or body (e.g., "CS2Tracker-v1.5.0.exe.sha256" or in release body)
+                    if (data.assets) {
+                        for (const asset of data.assets) {
+                            if (asset.name.endsWith('.sha256') || asset.name.endsWith('.sha256.txt')) {
+                                const shaRes = await fetch(asset.browser_download_url);
+                                if (shaRes.ok) {
+                                    expectedSha256 = (await shaRes.text()).trim().split(' ')[0];
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    // Also check release body for checksum
+                    if (!expectedSha256 && data.body) {
+                        const shaMatch = data.body.match(/[a-fA-F0-9]{64}/);
+                        if (shaMatch) expectedSha256 = shaMatch[0];
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not fetch checksum:", e);
+            }
+
             try {
                 const res = await fetch("http://127.0.0.1:8000/api/update-app", {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({url: latestDownloadUrl})
+                    body: JSON.stringify({url: latestDownloadUrl, expected_sha256: expectedSha256})
                 });
                 if (res.ok) {
                     document.getElementById('update-status').innerText = "Update downloaded! Restarting app...";

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep \"\\\\.cs$\")",
+      "Bash(git ls-tree *)",
+      "Bash(dotnet build *)"
+    ]
+  }
+}

@@ -126,6 +126,7 @@ def _thresholds(diff):
 def notification_worker():
     seeded = False
     while True:
+        conn = None
         try:
             conn = sqlite3.connect(DB_FILE)
             settings = _load_settings(conn)
@@ -169,10 +170,15 @@ def notification_worker():
                 )
                 conn.commit()
 
-            conn.close()
             seeded = True
         except Exception as e:
             print("Notification worker error:", e)
+        finally:
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
         time.sleep(30)
 
 
