@@ -11,15 +11,9 @@ import os
 import datetime
 import threading
 import time
-import requests
-import subprocess
 import hashlib
 import hmac
 import secrets
-import tempfile
-import shutil
-import ctypes
-from pathlib import Path
 
 app = FastAPI()
 
@@ -32,14 +26,28 @@ app.add_middleware(
 
 # ---------------- APP PATHS ----------------
 def _app_dir() -> str:
-    """Return the directory of the exe (frozen) or the script (dev)."""
+    """Return the directory for data files.
+    Priority: exe directory (frozen) or script directory (dev)."""
     if getattr(sys, 'frozen', False):
-        return os.path.dirname(os.path.abspath(sys.executable))
+        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+        # If running from dist\CS2Tracker\ (PyInstaller onedir build),
+        # check if accounts.db exists one level up (project root)
+        root_dir = os.path.dirname(exe_dir)
+        if os.path.exists(os.path.join(root_dir, "accounts.db")):
+            return root_dir
+        return exe_dir
     return os.path.dirname(os.path.abspath(__file__))
 
 
 DB_FILE = os.path.join(_app_dir(), "accounts.db")
 BACKUP_DIR = os.path.join(_app_dir(), "backups")
+
+# Debug prints for troubleshooting
+print(f"DEBUG: _app_dir() returns: {_app_dir()}")
+print(f"DEBUG: DB_FILE path: {DB_FILE}")
+print(f"DEBUG: BACKUP_DIR path: {BACKUP_DIR}")
+print(f"DEBUG: File exists at DB_FILE: {os.path.exists(DB_FILE)}")
+
 
 # ---------------- PIN HASHING ----------------
 def hash_pin(pin: str, salt: str | None = None) -> str:
@@ -82,7 +90,7 @@ def init_db():
     except sqlite3.OperationalError:
         pass
 
-    # Ban history: mga daan nga ban sa matag account
+    # Ban history
     c.execute('''CREATE TABLE IF NOT EXISTS ban_history (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         account_pk INTEGER,
@@ -91,12 +99,12 @@ def init_db():
         archived_at TEXT
     )''')
 
-    # Settings table para sa PIN ug uban pa
+    # Settings table para sa PIN ug tokens
     c.execute('''CREATE TABLE IF NOT EXISTS settings (
         key TEXT PRIMARY KEY,
         value TEXT
     )''')
-    # PIN: i-hash na. Kung plaintext pa ang daan nga PIN, i-convert nato (parehas gihapon ang PIN).
+    # PIN: i-hash na
     c.execute("SELECT value FROM settings WHERE key='pin'")
     row = c.fetchone()
     if row is None:
@@ -104,7 +112,7 @@ def init_db():
     elif not row[0].startswith("pbkdf2$"):
         c.execute("UPDATE settings SET value=? WHERE key='pin'", (hash_pin(row[0]),))
 
-    # Table para sa auth tokens (persistence across restarts)
+    # Table para sa auth tokens
     c.execute('''CREATE TABLE IF NOT EXISTS auth_tokens (
         token TEXT PRIMARY KEY,
         created_at REAL,
@@ -120,7 +128,7 @@ def init_db():
 
 # ---------------- TOKEN MANAGEMENT ----------------
 TOKEN_TTL = 7 * 24 * 60 * 60  # 7 days in seconds
-MAX_TOKENS = 100  # Prevent unbounded growth
+MAX_TOKENS = 100
 
 def store_token(token: str) -> None:
     """Store auth token in database with expiration."""
@@ -129,7 +137,6 @@ def store_token(token: str) -> None:
     now = time.time()
     c.execute("INSERT OR REPLACE INTO auth_tokens (token, created_at, expires_at) VALUES (?, ?, ?)",
               (token, now, now + TOKEN_TTL))
-    # Cleanup old tokens if we exceed max
     c.execute("SELECT COUNT(*) FROM auth_tokens")
     count = c.fetchone()[0]
     if count > MAX_TOKENS:
@@ -200,14 +207,13 @@ def backup_worker():
             create_backup()
         except Exception as e:
             print(f"Backup worker error: {e}")
-            # Continue running even if backup fails
 
 
 def cleanup_worker():
     """Periodic cleanup of expired tokens."""
     while True:
         try:
-            time.sleep(3600)  # Run every hour
+            time.sleep(3600)
             cleanup_expired_tokens()
         except Exception as e:
             print(f"Cleanup worker error: {e}")
@@ -223,7 +229,7 @@ class Account(BaseModel):
     password: str = Field(min_length=1, max_length=200)
     email: str = Field(min_length=1, max_length=200)
     ban_start: str | None = None
-    duration_days: int = Field(default=0, ge=0, le=3650)  # Max 10 years
+    duration_days: int = Field(default=0, ge=0, le=3650)
     notes: str | None = Field(default=None, max_length=500)
 
     @field_validator('email')
@@ -236,7 +242,6 @@ class Account(BaseModel):
     @field_validator('account_id')
     @classmethod
     def validate_account_id(cls, v: str) -> str:
-        # Allow alphanumeric, dots, underscores, hyphens, @
         import re
         if not re.match(r'^[\w.@-]+$', v):
             raise ValueError('Account ID contains invalid characters')
@@ -246,18 +251,9 @@ class SettingData(BaseModel):
     key: str
     value: str
 
-# Updater security settings
-EXPECTED_REPO = "kurtjoshuanesi-byte/cs2-tracker"
-# Expected SHA256 checksum should be set per release - can be fetched from GitHub release notes or a separate file
-# For now, we'll verify the file is a valid signed Windows executable
-
-class UpdateData(BaseModel):
-    url: str = Field(min_length=1, max_length=500)
-    expected_sha256: str | None = Field(default=None, pattern=r'^[a-fA-F0-9]{64}$')
-
 # ---------------- LOCK / SECURITY ----------------
-PROTECTED_KEYS = {"pin"}              # dili pwede basahon o usbon pinaagi sa settings API
-PUBLIC_API_PATHS = {"/api/verify-pin"}  # ang uban tanan kinahanglan naka-unlock
+PROTECTED_KEYS = {"pin"}
+PUBLIC_API_PATHS = {"/api/verify-pin"}
 pin_attempts = {"count": 0, "locked_until": 0.0}
 
 class PinData(BaseModel):
@@ -339,7 +335,6 @@ def add_account(acc: Account):
 def update_account(acc_id: int, acc: Account):
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
-    # Kung nakabutang na'y ban ug gi-ilisan sa bag-ong Ban Start, i-save ang daan sa history
     c.execute("SELECT ban_start, duration_days FROM accounts WHERE id=?", (acc_id,))
     old = c.fetchone()
     archived = False
@@ -400,7 +395,7 @@ def bulk_delete(data: BulkDeleteData):
     ids = list(set(data.ids))
     if not ids:
         raise HTTPException(status_code=400, detail="No accounts selected")
-    create_backup()  # safety snapshot bago mag-delete
+    create_backup()
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
     c.executemany("DELETE FROM ban_history WHERE account_pk = ?", [(i,) for i in ids])
@@ -411,13 +406,12 @@ def bulk_delete(data: BulkDeleteData):
     return {"status": "success", "deleted": deleted}
 
 # CSV Import limits
-MAX_CSV_SIZE = 10 * 1024 * 1024  # 10 MB
+MAX_CSV_SIZE = 10 * 1024 * 1024
 MAX_CSV_ROWS = 5000
 MAX_FIELD_LENGTH = 500
 
 @app.post("/api/import")
 async def import_csv(file: UploadFile = File(...)):
-    # Check file size
     contents = await file.read()
     if len(contents) > MAX_CSV_SIZE:
         raise HTTPException(status_code=413, detail=f"File too large. Max size: {MAX_CSV_SIZE // (1024*1024)} MB")
@@ -425,7 +419,6 @@ async def import_csv(file: UploadFile = File(...)):
     decoded = contents.decode('utf-8-sig')
     reader = csv.DictReader(io.StringIO(decoded))
 
-    # Count rows first
     rows = list(reader)
     if len(rows) > MAX_CSV_ROWS:
         raise HTTPException(status_code=413, detail=f"Too many rows. Max: {MAX_CSV_ROWS}")
@@ -454,7 +447,7 @@ async def import_csv(file: UploadFile = File(...)):
         if not acc_id and not email: continue
         try:
             duration_int = int(float(duration)) if duration else 0
-            duration_int = max(0, min(duration_int, 3650))  # Clamp to reasonable range
+            duration_int = max(0, min(duration_int, 3650))
         except:
             duration_int = 0
 
@@ -490,216 +483,20 @@ def update_setting(data: SettingData):
     conn.close()
     return {"status": "success"}
 
-def verify_pe_executable(filepath: Path) -> bool:
-    """Verify file is a valid Windows PE executable."""
-    try:
-        with open(filepath, 'rb') as f:
-            # Check MZ header
-            if f.read(2) != b'MZ':
-                return False
-            # Check PE signature at offset 0x3C
-            f.seek(0x3C)
-            pe_offset = int.from_bytes(f.read(4), 'little')
-            f.seek(pe_offset)
-            if f.read(4) != b'PE\x00\x00':
-                return False
-        return True
-    except Exception:
-        return False
-
-
-def verify_code_signature(filepath: Path) -> tuple[bool, str]:
-    """Verify Authenticode signature on Windows executable.
-    Returns (is_valid, details)."""
-    try:
-        # Use Windows CryptoAPI via ctypes
-        WINTRUST_ACTION_GENERIC_VERIFY_V2 = ctypes.c_char_p(b"{00AAC56B-CD44-11d0-8CC2-00C04FC295EE}")
-        class WINTRUST_FILE_INFO(ctypes.Structure):
-            _fields_ = [
-                ("cbStruct", ctypes.c_ulong),
-                ("pcwszFilePath", ctypes.c_wchar_p),
-                ("hFile", ctypes.c_void_p),
-                ("pgKnownSubject", ctypes.c_void_p),
-            ]
-        class WINTRUST_DATA(ctypes.Structure):
-            _fields_ = [
-                ("cbStruct", ctypes.c_ulong),
-                ("pPolicyCallbackData", ctypes.c_void_p),
-                ("pSIPClientData", ctypes.c_void_p),
-                ("dwUIChoice", ctypes.c_ulong),
-                ("fdwRevocationChecks", ctypes.c_ulong),
-                ("dwUnionChoice", ctypes.c_ulong),
-                ("pFile", ctypes.POINTER(WINTRUST_FILE_INFO)),
-                ("dwStateAction", ctypes.c_ulong),
-                ("hWVTStateData", ctypes.c_void_p),
-                ("pwszURLReference", ctypes.c_wchar_p),
-                ("dwProvFlags", ctypes.c_ulong),
-                ("dwUIContext", ctypes.c_ulong),
-            ]
-
-        wintrust = ctypes.windll.Wintrust
-        wtfi = WINTRUST_FILE_INFO()
-        wtfi.cbStruct = ctypes.sizeof(WINTRUST_FILE_INFO)
-        wtfi.pcwszFilePath = str(filepath)
-        wtfi.hFile = None
-        wtfi.pgKnownSubject = None
-
-        wtd = WINTRUST_DATA()
-        wtd.cbStruct = ctypes.sizeof(WINTRUST_DATA)
-        wtd.pPolicyCallbackData = None
-        wtd.pSIPClientData = None
-        wtd.dwUIChoice = 2  # WTD_UI_NONE
-        wtd.fdwRevocationChecks = 0x00000020  # WTD_REVOKE_NONE
-        wtd.dwUnionChoice = 1  # WTD_CHOICE_FILE
-        wtd.pFile = ctypes.pointer(wtfi)
-        wtd.dwStateAction = 0  # WTD_STATEACTION_VERIFY
-        wtd.hWVTStateData = None
-        wtd.pwszURLReference = None
-        wtd.dwProvFlags = 0x00000002  # WTD_SAFER_FLAG
-        wtd.dwUIContext = 0
-
-        result = wintrust.WinVerifyTrust(
-            None,
-            ctypes.byref(ctypes.create_string_buffer(b"{00AAC56B-CD44-11d0-8CC2-00C04FC295EE}")),
-            ctypes.byref(wtd)
-        )
-
-        if result == 0:
-            return True, "Valid signature"
-        elif result == 0x800B0100:  # TRUST_E_NOSIGNATURE
-            return False, "No signature found"
-        else:
-            return False, f"Verification failed: 0x{result:X}"
-    except Exception as e:
-        return False, f"Signature check error: {e}"
-
-
-def compute_sha256(filepath: Path) -> str:
-    """Compute SHA256 hash of file."""
-    sha256 = hashlib.sha256()
-    with open(filepath, 'rb') as f:
-        for chunk in iter(lambda: f.read(8192), b''):
-            sha256.update(chunk)
-    return sha256.hexdigest()
-
-
-@app.post("/api/update-app")
-def update_app(data: UpdateData):
-    download_url = data.url
-    expected_sha256 = data.expected_sha256
-
-    if not download_url:
-        raise HTTPException(status_code=400, detail="No URL provided")
-
-    # Validate URL is from expected GitHub repo releases
-    if EXPECTED_REPO not in download_url or "releases/download" not in download_url:
-        raise HTTPException(status_code=400, detail=f"Invalid download URL. Must be from github.com/{EXPECTED_REPO}/releases/download/")
-
-    if not download_url.endswith(".exe"):
-        raise HTTPException(status_code=400, detail="Download URL must point to a .exe file")
-
-    try:
-        # Download to secure temp location with randomized name
-        with tempfile.NamedTemporaryFile(suffix='.exe', delete=False) as tmp:
-            temp_path = Path(tmp.name)
-
-        try:
-            # Download with timeout and size limit
-            response = requests.get(download_url, stream=True, timeout=30)
-            response.raise_for_status()
-
-            # Check content-length
-            content_length = response.headers.get('content-length')
-            if content_length and int(content_length) > 100 * 1024 * 1024:  # 100 MB max
-                raise HTTPException(status_code=413, detail="Download too large (max 100MB)")
-
-            # Write to temp file
-            total_size = 0
-            with open(temp_path, "wb") as f:
-                for chunk in response.iter_content(chunk_size=8192):
-                    if chunk:
-                        f.write(chunk)
-                        total_size += len(chunk)
-                        if total_size > 100 * 1024 * 1024:
-                            raise HTTPException(status_code=413, detail="Download too large (max 100MB)")
-
-            # Verify it's a valid PE executable
-            if not verify_pe_executable(temp_path):
-                raise HTTPException(status_code=400, detail="Downloaded file is not a valid Windows executable")
-
-            # Verify SHA256 if provided
-            if expected_sha256:
-                actual_sha256 = compute_sha256(temp_path)
-                if not hmac.compare_digest(actual_sha256.lower(), expected_sha256.lower()):
-                    raise HTTPException(status_code=400, detail=f"Checksum mismatch. Expected: {expected_sha256}, Got: {actual_sha256}")
-
-            # Verify code signature (warn but don't block for self-signed dev builds)
-            sig_valid, sig_details = verify_code_signature(temp_path)
-            if not sig_valid:
-                print(f"Warning: Code signature verification: {sig_details}")
-                # In production, you might want to enforce this:
-                # raise HTTPException(status_code=400, detail=f"Invalid code signature: {sig_details}")
-
-            # Get current executable path
-            current_exe = Path(sys.executable if getattr(sys, 'frozen', False) else "CS2Tracker.exe").resolve()
-
-            # Atomic replace: write to sibling temp name, then rename
-            new_exe_path = current_exe.with_name(f"{current_exe.stem}_new{current_exe.suffix}")
-            shutil.move(str(temp_path), str(new_exe_path))
-
-            # Create updater script that runs after we exit
-            updater_script = current_exe.with_name("updater.bat")
-            bat_script = f"""@echo off
-timeout /t 2 /nobreak >nul
-taskkill /f /im "{current_exe.name}" >nul 2>&1
-timeout /t 1 /nobreak >nul
-del "{current_exe}" >nul 2>&1
-ren "{new_exe_path.name}" "{current_exe.name}"
-start "" "{current_exe}"
-del "%~f0"
-"""
-            with open(updater_script, "w") as f:
-                f.write(bat_script)
-
-            # Launch updater and exit
-            subprocess.Popen([str(updater_script)], shell=True, cwd=str(current_exe.parent))
-
-            return {"status": "success", "message": "Update downloaded and verified. Restarting..."}
-
-        except HTTPException:
-            # Clean up temp file on error
-            if temp_path.exists():
-                temp_path.unlink()
-            raise
-        except Exception as e:
-            if temp_path.exists():
-                temp_path.unlink()
-            raise HTTPException(status_code=500, detail=f"Update failed: {str(e)}")
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        print(f"Update Error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
-
 def _find_index_html() -> str:
     """Find index.html relative to the executable or script location."""
-    # Try current directory first (development mode)
     if os.path.exists("index.html"):
         return os.path.abspath("index.html")
 
-    # Try relative to executable/script directory (PyInstaller onedir mode)
     exe_dir = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, 'frozen', False) else __file__))
     index_in_exe_dir = os.path.join(exe_dir, "index.html")
     if os.path.exists(index_in_exe_dir):
         return index_in_exe_dir
 
-    # Try _internal subfolder (PyInstaller bundles files there)
     index_internal = os.path.join(exe_dir, "_internal", "index.html")
     if os.path.exists(index_internal):
         return index_internal
 
-    # Fallback: try sys._MEIPASS (PyInstaller onefile mode)
     if getattr(sys, '_MEIPASS', None):
         index_meipass = os.path.join(sys._MEIPASS, "index.html")
         if os.path.exists(index_meipass):
