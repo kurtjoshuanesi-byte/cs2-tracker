@@ -29,36 +29,17 @@
 </head>
 <body class="p-4 min-h-screen relative">
 
-    <!-- UPDATE BANNER -->
-    <div id="update-banner" class="hidden bg-blue-600 text-white px-4 py-2 text-center text-sm font-bold shadow-lg fixed top-0 left-0 w-full z-[60] flex justify-center items-center gap-4">
-        <span>🎉 A new version of CS2 Tracker is available!</span>
-        <button onclick="startUpdate()" id="update-btn" class="bg-white text-blue-600 px-3 py-1 rounded hover:bg-slate-100 transition font-bold">Update Now</button>
-        <button onclick="dismissBanner()" class="ml-4 text-white hover:text-slate-300 text-xl font-bold">&times;</button>
-    </div>
-
-    <!-- UPDATE PROGRESS MODAL -->
-    <div id="update-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-[200] flex items-center justify-center">
-        <div class="bg-slate-800 p-8 rounded-xl border border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.3)] text-center max-w-sm w-full mx-4">
-            <svg id="update-spinner" class="w-16 h-16 text-blue-500 animate-spin mx-auto mb-4" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <h2 class="text-2xl font-bold text-white mb-2">Downloading Update</h2>
-            <p id="update-status" class="text-slate-400 text-sm">Please wait while the new version is being downloaded...</p>
-        </div>
-    </div>
-
     <!-- LOCK SCREEN OVERLAY -->
     <div id="lock-screen" class="fixed inset-0 bg-slate-900 z-[100] flex flex-col items-center justify-center">
         <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 shadow-2xl flex flex-col items-center max-w-sm w-full mx-4">
             <svg class="w-16 h-16 text-blue-500 mb-4 drop-shadow-[0_0_10px_rgba(59,130,246,0.6)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
             <h2 class="text-2xl font-black text-white mb-2 uppercase tracking-wider italic">System Locked</h2>
             <p class="text-slate-400 text-sm mb-6 text-center">Enter your 4-digit PIN to access the tracker.</p>
-            
+
             <input type="password" id="pin-input" maxlength="4" class="w-full text-center tracking-[1em] text-2xl font-mono p-3 bg-slate-900 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-blue-500 mb-4" placeholder="••••" autofocus>
-            
+
             <p id="pin-error" class="hidden text-red-500 font-bold text-sm mb-4">Incorrect PIN. Try again.</p>
-            
+
             <button onclick="unlockApp()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg shadow-lg transition-all">Unlock</button>
             <p class="text-xs text-slate-500 font-mono mt-4">v<span id="lock-version"></span></p>
         </div>
@@ -308,9 +289,7 @@
         };
 
         // --- VERSION CONTROL ---
-        const CURRENT_VERSION = "1.0.0"; 
-        const GITHUB_REPO = "kurtjoshuanesi-byte/cs2-tracker";
-        let latestDownloadUrl = null;
+        const CURRENT_VERSION = "1.0.0";
 
         // --- APP SETTINGS STATE ---
         let soundEnabled = true;
@@ -370,10 +349,9 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            const displayVersion = `v${CURRENT_VERSION}`;
-            document.getElementById('header-version-badge').innerText = displayVersion;
-            document.getElementById('lock-version').innerText = displayVersion;
-            document.getElementById('settings-version').innerText = displayVersion;
+            document.getElementById('header-version-badge').innerText = `v${CURRENT_VERSION}`;
+            document.getElementById('lock-version').innerText = `v${CURRENT_VERSION}`;
+            document.getElementById('settings-version').innerText = `v${CURRENT_VERSION}`;
 
             // DND toggle UI logic
             document.getElementById('dnd-enabled').addEventListener('change', (e) => {
@@ -387,109 +365,6 @@
                 }
             });
         });
-
-        // --- UPDATE CHECKER LOGIC ---
-        // Husto nga compare sa version numbers (1.10.0 mas dako kaysa 1.4.0)
-        function isNewerVersion(latest, current) {
-            const a = String(latest).split('.').map(n => parseInt(n, 10) || 0);
-            const b = String(current).split('.').map(n => parseInt(n, 10) || 0);
-            const len = Math.max(a.length, b.length);
-            for (let i = 0; i < len; i++) {
-                const x = a[i] || 0;
-                const y = b[i] || 0;
-                if (x > y) return true;
-                if (x < y) return false;
-            }
-            return false;
-        }
-
-        async function checkForUpdates() {
-            try {
-                const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
-                if (!res.ok) return;
-                
-                const data = await res.json();
-                const latestVersion = data.tag_name.replace(/^v/i, '');
-                const dismissedVersion = localStorage.getItem('dismissed_version');
-
-                if (isNewerVersion(latestVersion, CURRENT_VERSION) && latestVersion !== dismissedVersion) {
-                    const banner = document.getElementById('update-banner');
-                    if (data.assets && data.assets.length > 0) {
-                        latestDownloadUrl = data.assets[0].browser_download_url;
-                    } else {
-                        latestDownloadUrl = data.html_url;
-                    }
-                    window.currentLatestVersion = latestVersion;
-                    banner.classList.remove('hidden');
-                }
-            } catch (e) {}
-        }
-
-        function dismissBanner() {
-            document.getElementById('update-banner').classList.add('hidden');
-            if (window.currentLatestVersion) {
-                localStorage.setItem('dismissed_version', window.currentLatestVersion);
-            }
-        }
-
-        async function startUpdate() {
-            if (!latestDownloadUrl) return;
-            localStorage.setItem('dismissed_version', window.currentLatestVersion);
-            document.getElementById('update-banner').classList.add('hidden');
-            document.getElementById('update-modal').classList.remove('hidden');
-            document.getElementById('update-spinner').classList.remove('hidden');
-            document.getElementById('update-status').innerText = "Please wait while the new version is being downloaded...";
-            document.getElementById('update-status').classList.remove('text-red-400', 'text-green-400');
-
-            // Try to fetch SHA256 from release assets (if provided in release notes or asset name)
-            let expectedSha256 = null;
-            try {
-                const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
-                if (res.ok) {
-                    const data = await res.json();
-                    // Look for SHA256 in asset name or body (e.g., "CS2Tracker-v1.5.0.exe.sha256" or in release body)
-                    if (data.assets) {
-                        for (const asset of data.assets) {
-                            if (asset.name.endsWith('.sha256') || asset.name.endsWith('.sha256.txt')) {
-                                const shaRes = await fetch(asset.browser_download_url);
-                                if (shaRes.ok) {
-                                    expectedSha256 = (await shaRes.text()).trim().split(' ')[0];
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                    // Also check release body for checksum
-                    if (!expectedSha256 && data.body) {
-                        const shaMatch = data.body.match(/[a-fA-F0-9]{64}/);
-                        if (shaMatch) expectedSha256 = shaMatch[0];
-                    }
-                }
-            } catch (e) {
-                console.warn("Could not fetch checksum:", e);
-            }
-
-            try {
-                const res = await fetch("http://127.0.0.1:8000/api/update-app", {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({url: latestDownloadUrl, expected_sha256: expectedSha256})
-                });
-                if (res.ok) {
-                    document.getElementById('update-status').innerText = "Update downloaded! Restarting app...";
-                    document.getElementById('update-status').classList.add('text-green-400');
-                } else {
-                    const errorData = await res.json();
-                    document.getElementById('update-spinner').classList.add('hidden');
-                    document.getElementById('update-status').innerText = `Error: ${errorData.detail || 'Unknown error'}`;
-                    document.getElementById('update-status').classList.add('text-red-400');
-                }
-            } catch (e) {
-                document.getElementById('update-spinner').classList.add('hidden');
-                document.getElementById('update-status').innerText = "Update server unreachable.";
-                document.getElementById('update-status').classList.add('text-red-400');
-            }
-        }
 
         // --- FETCH SETTINGS ---
         async function fetchSettings() {
@@ -1272,7 +1147,6 @@
 
         // --- INITIAL LOAD ---
         window.addEventListener('DOMContentLoaded', () => {
-            checkForUpdates();
             document.getElementById('pin-input').focus();
         });
     </script>
