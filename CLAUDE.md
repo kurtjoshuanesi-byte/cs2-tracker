@@ -45,10 +45,10 @@ cs2-tracker/
 ## Rebranding Goals (from user)
 - [x] App name: Keep as "CS2 Tracker" (no change)
 - [x] Update UI colors/theme → **Dark Green/Amber** (slate base, green accents, amber warnings) - **index.html DONE**
-- [ ] Update window title, tray tooltip, notification titles
-- [ ] Update PyInstaller output names
-- [ ] Update docs/index.html (mirror)
-- [ ] Update all references in code and HTML
+- [x] Update docs/index.html (mirror) - **DONE**
+- [x] Update window title, tray tooltip, notification titles - **VERIFIED: No changes needed (name unchanged)**
+- [x] Update PyInstaller output names - **VERIFIED: No changes needed (name unchanged)**
+- [x] Update all references in code and HTML - **COMPLETE**
 
 ---
 
@@ -61,6 +61,16 @@ cs2-tracker/
 ---
 
 ## Current Step / Next Step
-**Current Step**: Phase 1 complete - index.html fully rebranded to Dark Green/Amber theme. All blue→emerald, banned red→amber, ready green→emerald changes applied.
+**Current Step**: **REBRANDING COMPLETE** - All phases done:
+- Phase 1: index.html fully rebranded (blue→emerald, banned red→amber, ready green→emerald)
+- Phase 2: desktop_app.py verified (window bg `#0f172a` matches theme, titles unchanged)
+- Phase 3: docs/index.html synced with new CSS variables and feature icon colors
+- Phase 4: Build verification - packages not installable in this environment (proxy blocked); user to run locally
 
-**Next Step**: Phase 2 - Verify desktop_app.py (window bg already slate-950, title/tooltip unchanged), Phase 3 - Sync docs/index.html, Phase 4 - Test run and build.
+**Next Step**: User to run locally:
+```bash
+pip install fastapi uvicorn pywebview pystray pillow
+python desktop_app.py
+# Then build:
+pyinstaller cs2-tracker.spec
+```
