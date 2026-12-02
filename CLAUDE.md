@@ -43,10 +43,11 @@ cs2-tracker/
 - **Workers**: Backup (hourly), token cleanup (hourly), notification checker (30s)
 
 ## Rebranding Goals (from user)
-- [ ] Rename from "CS2 Tracker" → new brand (TBD)
-- [ ] Update UI colors/theme
+- [x] App name: Keep as "CS2 Tracker" (no change)
+- [x] Update UI colors/theme → **Dark Green/Amber** (slate base, green accents, amber warnings) - **index.html DONE**
 - [ ] Update window title, tray tooltip, notification titles
 - [ ] Update PyInstaller output names
+- [ ] Update docs/index.html (mirror)
 - [ ] Update all references in code and HTML
 
 ---
@@ -60,6 +61,6 @@ cs2-tracker/
 ---
 
 ## Current Step / Next Step
-**Current Step**: Project analysis complete. CLAUDE.md created with full context.
+**Current Step**: Phase 1 complete - index.html fully rebranded to Dark Green/Amber theme. All blue→emerald, banned red→amber, ready green→emerald changes applied.
 
-**Next Step**: Await user direction on rebranding specifics (new name, color scheme, scope of changes). Once provided, create implementation plan and begin Phase 1.
+**Next Step**: Phase 2 - Verify desktop_app.py (window bg already slate-950, title/tooltip unchanged), Phase 3 - Sync docs/index.html, Phase 4 - Test run and build.
