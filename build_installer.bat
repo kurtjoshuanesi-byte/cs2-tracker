@@ -3,7 +3,7 @@ REM ============================================
 REM CS2 Tracker - Build Installer Script
 REM ============================================
 REM Usage: build_installer.bat [version]
-REM Example: build_installer.bat 1.6.0
+REM Example: build_installer.bat 1.0.1
 REM ============================================
 
 setlocal enabledelayedexpansion

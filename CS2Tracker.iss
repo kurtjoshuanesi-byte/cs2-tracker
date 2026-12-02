@@ -9,7 +9,7 @@ AppPublisher=kurtjoshuanesi-byte
 AppPublisherURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
 AppSupportURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
 AppUpdatesURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
-DefaultDirName={pf}\CS2 Account Tracker
+DefaultDirName={commonpf}\CS2 Account Tracker
 DefaultGroupName=CS2 Account Tracker
 OutputBaseFilename=CS2Tracker_Setup_v1.0.0
 Compression=lzma/ultra64
@@ -28,8 +28,8 @@ AllowRootDirectory=no
 AlwaysUsePersonalGroup=no
 
 ; Architecture
-ArchitecturesInstallIn64BitMode=x64
-ArchitecturesAllowed=x64
+ArchitecturesInstallIn64BitMode=x64os
+ArchitecturesAllowed=x64os
 
 ; Version Info
 VersionInfoVersion=1.0.0
@@ -42,7 +42,6 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; OnlyBelowVersion: 0,6.1
 
 [Files]
 ; Main executable and dependencies (from --onedir build)
@@ -58,7 +57,6 @@ Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{group}\CS2 Account Tracker"; Filename: "{app}\CS2Tracker.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"
 Name: "{group}\{cm:UninstallProgram,CS2 Account Tracker}"; Filename: "{uninstallexe}"; WorkingDir: "{app}"
 Name: "{commondesktop}\CS2 Account Tracker"; Filename: "{app}\CS2Tracker.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Tasks: desktopicon
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\CS2 Account Tracker"; Filename: "{app}\CS2Tracker.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Tasks: quicklaunchicon
 
 [Run]
 Filename: "{app}\CS2Tracker.exe"; Description: "{cm:LaunchProgram,CS2 Account Tracker}"; Flags: nowait postinstall skipifsilent
@@ -78,8 +76,6 @@ begin
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
-var
-  DataDir: String;
 begin
   if CurStep = ssPostInstall then
   begin
