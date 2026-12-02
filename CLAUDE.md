@@ -1,0 +1,65 @@
+# CS2 Tracker - Project Context & Architecture
+
+## Project Goal
+A Windows desktop application for tracking CS2 account cooldowns (G2G = "Good to Go" status). Built with Python/FastAPI backend, SQLite, and a webview-based frontend. Packaged via PyInstaller.
+
+## Tech Stack
+- **Backend**: FastAPI + Uvicorn (localhost:8000)
+- **Frontend**: Single-page HTML/JS served by FastAPI (Tailwind CSS via CDN)
+- **Database**: SQLite (`accounts.db`) - accounts, ban_history, settings, auth_tokens
+- **Desktop Wrapper**: `webview` + `pystray` (system tray)
+- **Packaging**: PyInstaller (`.spec` files: `cs2-tracker.spec`, `desktop_app.spec`, `CS2Tracker.spec`)
+- **Auth**: 4-digit PIN with PBKDF2 hashing, token-based session (7-day TTL)
+
+## Key Features
+1. **Account Management**: CRUD for accounts (ID, password, email, ban_start, duration_days, notes)
+2. **Cooldown Tracking**: Real-time countdown to "Ready to Play" status
+3. **Notifications**: 
+   - Desktop notifications via system tray (1 day, 2 hours, 10 min, ready)
+   - Audio beep alerts
+   - DND/Quiet Hours support
+4. **Ban History**: Archives previous bans when ban_start is changed
+4. **CSV Import/Export**: Bulk data operations
+5. **Bulk Delete**: Multi-select with confirmation
+6. **System Tray**: Minimize to tray, native notifications, single-instance mutex
+
+## Project Structure
+```
+cs2-tracker/
+├── desktop_app.py       # Entry point: server + webview + tray + notification worker
+├── main.py              # FastAPI app: API routes, DB, auth, workers
+├── index.html           # Frontend (served at /)
+├── app.ico              # App icon
+├── *.spec               # PyInstaller configs
+├── accounts.db          # SQLite database (created at runtime)
+├── backups/             # Auto CSV backups (hourly)
+└── CLAUDE.md            # This file
+```
+
+## Current State
+- **Version**: 1.0.0 (in index.html)
+- **Default PIN**: 1234 (hashed on first run)
+- **Database**: Auto-initialized with tables for accounts, ban_history, settings, auth_tokens
+- **Workers**: Backup (hourly), token cleanup (hourly), notification checker (30s)
+
+## Rebranding Goals (from user)
+- [ ] Rename from "CS2 Tracker" → new brand (TBD)
+- [ ] Update UI colors/theme
+- [ ] Update window title, tray tooltip, notification titles
+- [ ] Update PyInstaller output names
+- [ ] Update all references in code and HTML
+
+---
+
+## Workflow Rules (Enforced)
+1. **Update CLAUDE.md after EVERY task** - document what was done and what's next
+2. **Stage & commit after every task**: `git add . && git commit -m "<clear message>"`
+3. **NEVER run git push** - user handles pushes manually
+4. **One task per reply** - complete one task, update CLAUDE.md, commit, then stop
+
+---
+
+## Current Step / Next Step
+**Current Step**: Project analysis complete. CLAUDE.md created with full context.
+
+**Next Step**: Await user direction on rebranding specifics (new name, color scheme, scope of changes). Once provided, create implementation plan and begin Phase 1.
