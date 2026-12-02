@@ -10,7 +10,7 @@ setlocal enabledelayedexpansion
 
 REM Get version from argument or use default
 set VERSION=%~1
-if "%VERSION%"=="" set VERSION=1.6.0
+if "%VERSION%"=="" set VERSION=1.0.0
 
 echo ============================================
 echo Building CS2 Tracker Installer v%VERSION%
@@ -50,7 +50,7 @@ REM 4. Update version in .iss file
 echo [4/4] Compiling Inno Setup installer...
 
 REM Update version placeholders in .iss file
-powershell -Command "(Get-Content CS2Tracker.iss) -replace 'AppVersion=1\.6\.0', 'AppVersion=%VERSION%' -replace 'OutputBaseFilename=CS2Tracker_Setup_v1\.6\.0', 'OutputBaseFilename=CS2Tracker_Setup_v%VERSION%' -replace 'VersionInfoVersion=1\.6\.0', 'VersionInfoVersion=%VERSION%' | Set-Content CS2Tracker.iss"
+powershell -Command "(Get-Content CS2Tracker.iss) -replace 'AppVersion=1\.0\.0', 'AppVersion=%VERSION%' -replace 'OutputBaseFilename=CS2Tracker_Setup_v1\.0\.0', 'OutputBaseFilename=CS2Tracker_Setup_v%VERSION%' -replace 'VersionInfoVersion=1\.0\.0', 'VersionInfoVersion=%VERSION%' | Set-Content CS2Tracker.iss"
 
 REM Compile with Inno Setup (iscc.exe)
 REM Try common Inno Setup locations

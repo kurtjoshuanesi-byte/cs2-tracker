@@ -9,6 +9,7 @@ A Windows desktop application for tracking CS2 account cooldowns (G2G = "Good to
 - **Database**: SQLite (`accounts.db`) - accounts, ban_history, settings, auth_tokens
 - **Desktop Wrapper**: `webview` + `pystray` (system tray)
 - **Packaging**: PyInstaller (`.spec` files: `cs2-tracker.spec`, `desktop_app.spec`, `CS2Tracker.spec`)
+- **Installer**: Inno Setup (`CS2Tracker.iss`) + build script (`build_installer.bat`)
 - **Auth**: 4-digit PIN with PBKDF2 hashing, token-based session (7-day TTL)
 
 ## Key Features
@@ -31,13 +32,15 @@ cs2-tracker/
 ├── index.html           # Frontend (served at /)
 ├── app.ico              # App icon
 ├── *.spec               # PyInstaller configs
+├── CS2Tracker.iss       # Inno Setup installer script
+├── build_installer.bat  # Build automation script
 ├── accounts.db          # SQLite database (created at runtime)
 ├── backups/             # Auto CSV backups (hourly)
 └── CLAUDE.md            # This file
 ```
 
 ## Current State
-- **Version**: 1.0.0 (in index.html)
+- **Version**: 1.0.0 (in index.html, CS2Tracker.iss, build_installer.bat)
 - **Default PIN**: 1234 (hashed on first run)
 - **Database**: Auto-initialized with tables for accounts, ban_history, settings, auth_tokens
 - **Workers**: Backup (hourly), token cleanup (hourly), notification checker (30s)
@@ -49,6 +52,8 @@ cs2-tracker/
 - [x] Update window title, tray tooltip, notification titles - **VERIFIED: No changes needed (name unchanged)**
 - [x] Update PyInstaller output names - **VERIFIED: No changes needed (name unchanged)**
 - [x] Update all references in code and HTML - **COMPLETE**
+- [x] Fix Inno Setup .iss script - **FIXED: Removed invalid `Languages=english` from [Setup], updated version to 1.0.0, copyright to 2026**
+- [x] Sync build_installer.bat default version - **UPDATED: 1.6.0 → 1.0.0**
 
 ---
 
@@ -61,16 +66,19 @@ cs2-tracker/
 ---
 
 ## Current Step / Next Step
-**Current Step**: **REBRANDING COMPLETE** - All phases done:
+**Current Step**: **REBRANDING COMPLETE + BUILD FIXES** - All phases done:
 - Phase 1: index.html fully rebranded (blue→emerald, banned red→amber, ready green→emerald)
 - Phase 2: desktop_app.py verified (window bg `#0f172a` matches theme, titles unchanged)
 - Phase 3: docs/index.html synced with new CSS variables and feature icon colors
-- Phase 4: Build verification - packages not installable in this environment (proxy blocked); user to run locally
+- Phase 4: Build fixes - CS2Tracker.iss fixed (invalid Languages directive removed), version synced to 1.0.0 across all files
 
-**Next Step**: User to run locally:
+**Next Step**: User to build locally:
 ```bash
-pip install fastapi uvicorn pywebview pystray pillow
-python desktop_app.py
-# Then build:
-pyinstaller cs2-tracker.spec
+cd cs2-tracker
+pip install fastapi uvicorn pywebview pystray pillow pyinstaller
+# Option 1: Direct PyInstaller (quick test)
+pyinstaller --noconsole --onedir --clean --name "CS2Tracker" --icon="app.ico" --add-data "index.html;." --add-data "app.ico;." desktop_app.py
+
+# Option 2: Full installer build (requires Inno Setup 6)
+build_installer.bat 1.0.1
 ```

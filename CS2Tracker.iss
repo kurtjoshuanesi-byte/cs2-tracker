@@ -4,14 +4,14 @@
 
 [Setup]
 AppName=CS2 Account Tracker
-AppVersion=1.6.0
+AppVersion=1.0.0
 AppPublisher=kurtjoshuanesi-byte
 AppPublisherURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
 AppSupportURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
 AppUpdatesURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
 DefaultDirName={pf}\CS2 Account Tracker
 DefaultGroupName=CS2 Account Tracker
-OutputBaseFilename=CS2Tracker_Setup_v1.6.0
+OutputBaseFilename=CS2Tracker_Setup_v1.0.0
 Compression=lzma/ultra64
 SolidCompression=yes
 WizardStyle=modern
@@ -31,14 +31,11 @@ AlwaysUsePersonalGroup=no
 ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
 
-; Languages
-Languages=english
-
 ; Version Info
-VersionInfoVersion=1.6.0
+VersionInfoVersion=1.0.0
 VersionInfoCompany=kurtjoshuanesi-byte
 VersionInfoDescription=CS2 Account Tracker
-VersionInfoCopyright=Copyright © 2024 kurtjoshuanesi-byte
+VersionInfoCopyright=Copyright © 2026 kurtjoshuanesi-byte
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -75,20 +72,18 @@ Type: filesandordirs; Name: "{app}\backups"
 Root: HKCU; Subkey: "Software\CS2 Account Tracker"; ValueType: string; ValueName: "InstallPath"; ValueData: "{app}"; Flags: uninsdeletekey
 
 [Code]
-; Ensure data files are preserved on upgrade
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
 end;
 
-; Custom message for data preservation
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   DataDir: String;
 begin
   if CurStep = ssPostInstall then
   begin
-    ; Ensure backups folder exists
+    { Ensure backups folder exists }
     if not DirExists(ExpandConstant('{app}\backups')) then
       ForceDirectories(ExpandConstant('{app}\backups'));
   end;
