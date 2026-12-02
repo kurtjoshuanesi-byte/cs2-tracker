@@ -54,6 +54,7 @@ cs2-tracker/
 - [x] Update all references in code and HTML - **COMPLETE**
 - [x] Fix Inno Setup .iss script - **FIXED: Removed invalid `Languages=english` from [Setup], updated version to 1.0.0, copyright to 2026**
 - [x] Sync build_installer.bat default version - **UPDATED: 1.6.0 → 1.0.0**
+- [x] Clean Inno Setup deprecations - **DONE: x64→x64os, {pf}→{commonpf}, removed legacy Quick Launch, removed unused DataDir**
 
 ---
 
@@ -66,19 +67,15 @@ cs2-tracker/
 ---
 
 ## Current Step / Next Step
-**Current Step**: **REBRANDING COMPLETE + BUILD FIXES** - All phases done:
+**Current Step**: **REBRANDING + BUILD FIXES 100% COMPLETE**
 - Phase 1: index.html fully rebranded (blue→emerald, banned red→amber, ready green→emerald)
 - Phase 2: desktop_app.py verified (window bg `#0f172a` matches theme, titles unchanged)
 - Phase 3: docs/index.html synced with new CSS variables and feature icon colors
-- Phase 4: Build fixes - CS2Tracker.iss fixed (invalid Languages directive removed), version synced to 1.0.0 across all files
+- Phase 4: Build fixes complete - CS2Tracker.iss compiles clean, build_installer.bat synced
 
-**Next Step**: User to build locally:
-```bash
+**Next Step**: Build and release next version:
+```cmd
 cd cs2-tracker
-pip install fastapi uvicorn pywebview pystray pillow pyinstaller
-# Option 1: Direct PyInstaller (quick test)
-pyinstaller --noconsole --onedir --clean --name "CS2Tracker" --icon="app.ico" --add-data "index.html;." --add-data "app.ico;." desktop_app.py
-
-# Option 2: Full installer build (requires Inno Setup 6)
 build_installer.bat 1.0.1
+# Then upload CS2Tracker_Setup_v1.0.1.exe to GitHub Releases, tag v1.0.1
 ```
