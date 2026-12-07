@@ -283,6 +283,23 @@
         </div>
     </div>
 
+    <!-- SETUP PIN SCREEN (First Run) -->
+    <div id="setup-screen" class="lock-screen hidden">
+        <div class="lock-card">
+            <svg class="lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <h1 class="lock-title">Welcome to CS2 Tracker</h1>
+            <p class="lock-subtitle">Set up your 4-digit PIN to secure your account data.</p>
+            <input type="password" id="setup-pin-input" maxlength="4" class="pin-input" placeholder="• • • •" autocomplete="new-password" aria-label="New 4-digit PIN">
+            <p class="form-hint" style="text-align: center; margin-top: 8px; margin-bottom: 16px;">Confirm your PIN</p>
+            <input type="password" id="setup-pin-confirm" maxlength="4" class="pin-input" placeholder="• • • •" autocomplete="new-password" aria-label="Confirm 4-digit PIN" style="margin-bottom: 16px;">
+            <p id="setup-pin-error" class="pin-error hidden">PINs do not match. Try again.</p>
+            <button onclick="setupPin()" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 13px;">Set PIN & Unlock</button>
+            <p class="lock-version">v<span id="setup-version">1.0.0</span></p>
+        </div>
+    </div>
+
     <!-- MAIN APP -->
     <div id="app" class="hidden">
         <!-- HEADER -->
@@ -535,7 +552,7 @@
 
     <script>
         // ==================== CONSTANTS & STATE ====================
-        const CURRENT_VERSION = "1.0.0";
+        const CURRENT_VERSION = "1.1.0";
         const API_URL = "http://127.0.0.1:8000/api/accounts";
 
         let authToken = null;
@@ -697,6 +714,62 @@
 
         document.getElementById('pin-input').addEventListener('keypress', e => {
             if (e.key === 'Enter') unlockApp();
+        });
+
+        // ==================== SETUP PIN (First Run) ====================
+        async function setupPin() {
+            const pin = document.getElementById('setup-pin-input').value;
+            const confirm = document.getElementById('setup-pin-confirm').value;
+            const errorEl = document.getElementById('setup-pin-error');
+
+            if (pin !== confirm) {
+                errorEl.innerText = "PINs do not match. Try again.";
+                errorEl.classList.remove('hidden');
+                document.getElementById('setup-pin-input').value = '';
+                document.getElementById('setup-pin-confirm').value = '';
+                document.getElementById('setup-pin-input').focus();
+                return;
+            }
+
+            if (!/^\d{4}$/.test(pin)) {
+                errorEl.innerText = "PIN must be exactly 4 digits.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const res = await fetch("http://127.0.0.1:8000/api/setup-pin", {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({pin: pin, confirm: confirm})
+                });
+                if (res.ok) {
+                    authToken = (await res.json()).token;
+                    document.getElementById('setup-screen').classList.add('hidden');
+                    document.getElementById('app').classList.remove('hidden');
+                    errorEl.classList.add('hidden');
+                    document.getElementById('setup-pin-input').value = '';
+                    document.getElementById('setup-pin-confirm').value = '';
+                    await fetchSettings();
+                    fetchAccounts();
+                    return;
+                }
+                let msg = "Failed to set PIN.";
+                if (res.status === 400) {
+                    msg = (await res.json()).detail || "PINs do not match or PIN already set.";
+                }
+                errorEl.innerText = msg;
+            } catch (e) {
+                errorEl.innerText = "Cannot reach the app server.";
+            }
+            errorEl.classList.remove('hidden');
+            document.getElementById('setup-pin-input').value = '';
+            document.getElementById('setup-pin-confirm').value = '';
+            document.getElementById('setup-pin-input').focus();
+        }
+
+        document.getElementById('setup-pin-confirm').addEventListener('keypress', e => {
+            if (e.key === 'Enter') setupPin();
         });
 
         // ==================== SETTINGS ====================
@@ -1402,12 +1475,37 @@
             }
         }, 1000);
 
+        // ==================== PIN CHECK ====================
+        async function checkPinExists() {
+            try {
+                const res = await fetch("http://127.0.0.1:8000/api/settings/pin");
+                if (res.ok) {
+                    const data = await res.json();
+                    return data.value && data.value.startsWith("pbkdf2$");
+                }
+            } catch (e) {
+                console.error("Could not check PIN status");
+            }
+            return false;
+        }
+
         // ==================== INIT ====================
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('version-badge').innerText = `v${CURRENT_VERSION}`;
             document.getElementById('lock-version').innerText = `v${CURRENT_VERSION}`;
             document.getElementById('settings-version').innerText = `v${CURRENT_VERSION}`;
-            document.getElementById('pin-input').focus();
+            document.getElementById('setup-version').innerText = `v${CURRENT_VERSION}`;
+
+            const pinExists = await checkPinExists();
+            if (pinExists) {
+                document.getElementById('lock-screen').classList.remove('hidden');
+                document.getElementById('setup-screen').classList.add('hidden');
+                document.getElementById('pin-input').focus();
+            } else {
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('setup-screen').classList.remove('hidden');
+                document.getElementById('setup-pin-input').focus();
+            }
 
             if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
                 Notification.requestPermission();

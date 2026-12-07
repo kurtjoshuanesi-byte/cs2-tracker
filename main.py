@@ -42,11 +42,14 @@ def _app_dir() -> str:
 DB_FILE = os.path.join(_app_dir(), "accounts.db")
 BACKUP_DIR = os.path.join(_app_dir(), "backups")
 
-# Debug prints for troubleshooting
-print(f"DEBUG: _app_dir() returns: {_app_dir()}")
-print(f"DEBUG: DB_FILE path: {DB_FILE}")
-print(f"DEBUG: BACKUP_DIR path: {BACKUP_DIR}")
-print(f"DEBUG: File exists at DB_FILE: {os.path.exists(DB_FILE)}")
+# Debug flag - set to True for troubleshooting
+DEBUG = False
+
+if DEBUG:
+    print(f"DEBUG: _app_dir() returns: {_app_dir()}")
+    print(f"DEBUG: DB_FILE path: {DB_FILE}")
+    print(f"DEBUG: BACKUP_DIR path: {BACKUP_DIR}")
+    print(f"DEBUG: File exists at DB_FILE: {os.path.exists(DB_FILE)}")
 
 
 # ---------------- PIN HASHING ----------------
@@ -104,12 +107,10 @@ def init_db():
         key TEXT PRIMARY KEY,
         value TEXT
     )''')
-    # PIN: i-hash na
+    # PIN: i-hash na (only set if user creates one - no default PIN)
     c.execute("SELECT value FROM settings WHERE key='pin'")
     row = c.fetchone()
-    if row is None:
-        c.execute("INSERT INTO settings (key, value) VALUES ('pin', ?)", (hash_pin('1234'),))
-    elif not row[0].startswith("pbkdf2$"):
+    if row is not None and not row[0].startswith("pbkdf2$"):
         c.execute("UPDATE settings SET value=? WHERE key='pin'", (hash_pin(row[0]),))
 
     # Table para sa auth tokens
@@ -253,8 +254,7 @@ class SettingData(BaseModel):
 
 # ---------------- LOCK / SECURITY ----------------
 PROTECTED_KEYS = {"pin"}
-PUBLIC_API_PATHS = {"/api/verify-pin"}
-pin_attempts = {"count": 0, "locked_until": 0.0}
+PUBLIC_API_PATHS = {"/api/verify-pin", "/api/setup-pin", "/api/settings/pin"}
 
 class PinData(BaseModel):
     pin: str = Field(min_length=4, max_length=4, pattern=r'^\d{4}$')
@@ -262,6 +262,45 @@ class PinData(BaseModel):
 class ChangePinData(BaseModel):
     current: str = Field(min_length=4, max_length=4, pattern=r'^\d{4}$')
     new: str = Field(min_length=4, max_length=4, pattern=r'^\d{4}$')
+
+class SetupPinData(BaseModel):
+    pin: str = Field(min_length=4, max_length=4, pattern=r'^\d{4}$')
+    confirm: str = Field(min_length=4, max_length=4, pattern=r'^\d{4}$')
+
+@app.post("/api/setup-pin")
+def setup_pin(data: SetupPinData):
+    """First-run PIN setup - only works if no PIN exists yet."""
+    if data.pin != data.confirm:
+        raise HTTPException(status_code=400, detail="PINs do not match")
+
+    conn = sqlite3.connect(DB_FILE)
+    c = conn.cursor()
+    c.execute("SELECT value FROM settings WHERE key='pin'")
+    row = c.fetchone()
+
+    if row is not None and row[0]:
+        conn.close()
+        raise HTTPException(status_code=400, detail="PIN already set")
+
+    c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('pin', ?)", (hash_pin(data.pin),))
+    conn.commit()
+    conn.close()
+
+    token = secrets.token_urlsafe(32)
+    store_token(token)
+    return {"status": "success", "token": token}
+
+@app.get("/api/settings/pin")
+def check_pin_exists():
+    """Check if PIN is set (public endpoint for first-run detection)."""
+    conn = sqlite3.connect(DB_FILE)
+    c = conn.cursor()
+    c.execute("SELECT value FROM settings WHERE key='pin'")
+    row = c.fetchone()
+    conn.close()
+    if row and row[0] and row[0].startswith("pbkdf2$"):
+        return {"key": "pin", "value": row[0]}
+    return {"key": "pin", "value": ""}
 
 @app.middleware("http")
 async def require_unlock(request: Request, call_next):
