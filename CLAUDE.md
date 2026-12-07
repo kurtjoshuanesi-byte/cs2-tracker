@@ -56,6 +56,19 @@ cs2-tracker/
 - [x] Sync build_installer.bat default version - **UPDATED: 1.6.0 → 1.0.0**
 - [x] Clean Inno Setup deprecations - **DONE: x64→x64os, {pf}→{commonpf}, removed legacy Quick Launch, removed unused DataDir**
 
+## Frontend Design Overhaul (v1.1.0)
+- [x] **Design Plan Created** — `CS2_TRACKER_DESIGN_PLAN.md` with tactical scoreboard concept
+- [x] **Typography**: Single family — JetBrains Mono (variable, 400/500/700/800) for ALL text
+- [x] **Color System**: CSS custom properties — `void` `#0a0a0a`, `charcoal` `#141414`, `graphite` `#1e1e1e`, `ct-green` `#00e676`, `t-orange` `#ff6b35`, `danger-red` `#ff3355`, `muted` `#888888`, `bright` `#ffffff`
+- [x] **Layout**: Tactical scoreboard — left-aligned, compact density (32px rows), no decorative cards/shadows
+- [x] **Semantic Colors**: CT-green = Ready, T-orange = Cooldown/Banned, Danger-red = Expired/Delete
+- [x] **Motion**: Only on state change (countdown tick, banned→ready flash, modal slide, toast) — reduced-motion respected
+- [x] **Accessibility**: Focus rings, ARIA labels, contrast ratios (AA+), prefers-color-scheme light mode support
+- [x] **Modals**: Slide-in side panels (not centered overlays) — 360px/400px/520px max widths
+- [x] **Table**: Fixed layout, monospace data, hairline graphite dividers, sticky select+ID cols on mobile
+- [x] **Stats**: Inline pills (not cards) — `TOTAL: 12  BANNED: 3  READY: 9`
+- [x] **Copy**: Player-facing language — "Ready to Play", "Cooldown", "Quiet Hours"
+
 ---
 
 ## Workflow Rules (Enforced)
@@ -67,10 +80,19 @@ cs2-tracker/
 ---
 
 ## Current Step / Next Step
-**Current Step**: **SECURITY REVIEW COMPLETE** ✅
-- Manual security review performed (automated scan unavailable - Workflow tool disabled)
-- Created `SECURITY_REVIEW.md` with full findings and recommendations
-- Key findings: Hardcoded default PIN (P0), plaintext password storage (P1), duplicate pin_attempts variable (P1), debug prints (P2), missing security headers (P2)
+**Current Step**: **FRONTEND DESIGN OVERHAUL COMPLETE** ✅ (v1.1.0)
+- Design plan created: `CS2_TRACKER_DESIGN_PLAN.md` (tactical scoreboard concept)
+- index.html completely rewritten with:
+  - JetBrains Mono typography (single family, all text)
+  - CSS custom property color system (void/charcoal/graphite/ct-green/t-orange/danger-red/muted/bright)
+  - Tactical scoreboard layout: left-aligned, compact (32px rows), no decorative cards
+  - Semantic CT/T/Danger color coding (Ready=green, Banned=orange, Expired=red)
+  - Motion only on state change (countdown, modals, toasts) — reduced-motion respected
+  - Accessibility: focus rings, ARIA labels, AA+ contrast, light mode support
+  - Slide-in side panel modals (not centered overlays)
+  - Fixed-layout table with monospace data, hairline dividers
+  - Inline stat pills (not cards)
+  - Player-facing copy ("Cooldown", "Quiet Hours", "Ready to Play")
 
 **Next Step**: Implement priority security fixes (P0/P1):
 1. Force PIN setup on first run (remove hardcoded '1234')
@@ -81,6 +103,6 @@ cs2-tracker/
 Then build and release next version:
 ```cmd
 cd cs2-tracker
-build_installer.bat 1.0.1
-# Then upload CS2Tracker_Setup_v1.0.1.exe to GitHub Releases, tag v1.0.1
+build_installer.bat 1.1.0
+# Then upload CS2Tracker_Setup_v1.1.0.exe to GitHub Releases, tag v1.1.0
 ```

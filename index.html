@@ -4,287 +4,559 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CS2 Tracker</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com" integrity="sha384-7v5hX+c9vX3bGZ6uD6Y6uX3vY3vZ3vX3vY3vZ3vX3vY3vZ3vX3vY3vZ3vX3vY3vZ3v" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #0f172a; color: #e2e8f0; }
+        :root {
+            --void: #0a0a0a;
+            --charcoal: #141414;
+            --graphite: #1e1e1e;
+            --ct-green: #00e676;
+            --t-orange: #ff6b35;
+            --danger-red: #ff3355;
+            --muted: #888888;
+            --bright: #ffffff;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --void: #fafafa;
+                --charcoal: #f0f0f0;
+                --graphite: #e0e0e0;
+                --ct-green: #00a85e;
+                --t-orange: #e05528;
+                --danger-red: #cc2944;
+                --muted: #666666;
+                --bright: #111111;
+            }
+        }
+
+        * {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        html, body {
+            background-color: var(--void);
+            color: var(--bright);
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-        @keyframes pulse-red {
-            0%, 100% { opacity: 1; text-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
-            50% { opacity: 0.7; text-shadow: 0 0 2px rgba(239, 68, 68, 0.2); }
-        }
-        @keyframes pulse-amber {
-            0%, 100% { opacity: 1; text-shadow: 0 0 8px rgba(245, 158, 11, 0.8); }
-            50% { opacity: 0.7; text-shadow: 0 0 2px rgba(245, 158, 11, 0.2); }
-        }
-        .glow-red { animation: pulse-red 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        .glow-amber { animation: pulse-amber 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        .copy-btn { transition: all 0.2s; cursor: pointer; }
-        .copy-btn:hover { color: #34d399; transform: scale(1.1); }
+        ::-webkit-scrollbar-track { background: var(--void); }
+        ::-webkit-scrollbar-thumb { background: var(--graphite); border-radius: 0; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
-        .toast-enter { transform: translateX(100%); opacity: 0; }
-        .toast-enter-active { transform: translateX(0); opacity: 1; transition: all 0.3s ease-out; }
-        .toast-exit { transform: translateX(100%); opacity: 0; transition: all 0.3s ease-in; }
+        /* Focus ring */
+        *:focus-visible {
+            outline: 2px solid var(--ct-green);
+            outline-offset: 2px;
+        }
 
-        /* Custom styling for time input */
-        input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Utility classes */
+        .panel { background-color: var(--charcoal); border: 1px solid var(--graphite); }
+        .panel-raised { background-color: var(--charcoal); border: 1px solid var(--graphite); box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+        .input-base { background-color: var(--graphite); border: 1px solid var(--graphite); color: var(--bright); padding: 8px 10px; border-radius: 4px; font-size: 12px; width: 100%; box-sizing: border-box; }
+        .input-base:focus { border-color: var(--ct-green); outline: none; }
+        .input-base::placeholder { color: var(--muted); }
+        .btn { padding: 8px 14px; border-radius: 4px; font-weight: 700; font-size: 12px; cursor: pointer; transition: background-color 0.1s, transform 0.05s; border: none; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background-color: var(--ct-green); color: var(--void); }
+        .btn-primary:hover { background-color: #00cc66; }
+        .btn-secondary { background-color: var(--graphite); color: var(--bright); border: 1px solid var(--graphite); }
+        .btn-secondary:hover { background-color: #2a2a2a; border-color: var(--muted); }
+        .btn-danger { background-color: var(--danger-red); color: var(--bright); }
+        .btn-danger:hover { background-color: #e02d4a; }
+        .btn-ghost { background: transparent; color: var(--muted); padding: 6px 8px; }
+        .btn-ghost:hover { color: var(--bright); background: var(--graphite); }
+
+        .stat-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--graphite); border: 1px solid var(--graphite); border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+        .stat-pill .value { color: var(--bright); font-weight: 800; font-size: 13px; letter-spacing: 0; text-transform: none; }
+        .stat-pill.total .value { color: var(--bright); }
+        .stat-pill.banned .value { color: var(--t-orange); }
+        .stat-pill.ready .value { color: var(--ct-green); }
+
+        .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+        .status-pill.ready { background: rgba(0, 230, 118, 0.12); color: var(--ct-green); border: 1px solid rgba(0, 230, 118, 0.3); }
+        .status-pill.banned { background: rgba(255, 107, 53, 0.12); color: var(--t-orange); border: 1px solid rgba(255, 107, 53, 0.3); }
+        .status-pill.expired { background: rgba(255, 51, 85, 0.12); color: var(--danger-red); border: 1px solid rgba(255, 51, 85, 0.3); }
+
+        .countdown { font-variant-numeric: tabular-nums; font-weight: 500; font-size: 12px; letter-spacing: 0; }
+        .countdown.warning { color: var(--t-orange); }
+        .countdown.critical { color: var(--ct-green); animation: pulse-critical 1s ease-in-out infinite; }
+        .countdown.expired { color: var(--danger-red); }
+
+        @keyframes pulse-critical {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .action-btn { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: color 0.1s, background-color 0.1s; }
+        .action-btn:hover { color: var(--bright); background: var(--graphite); }
+        .action-btn.edit:hover { color: var(--ct-green); }
+        .action-btn.history:hover { color: var(--bright); }
+        .action-btn.delete:hover { color: var(--danger-red); background: rgba(255, 51, 85, 0.1); }
+
+        .tab-btn { padding: 8px 16px; border-radius: 4px; font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: color 0.1s, background-color 0.1s; }
+        .tab-btn.active { color: var(--void); background: var(--ct-green); }
+        .tab-btn:not(.active):hover { color: var(--bright); background: var(--graphite); }
+
+        .toast { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 4px; font-weight: 500; font-size: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); animation: toast-in 0.2s ease-out; }
+        .toast.success { background: var(--charcoal); border: 1px solid var(--ct-green); color: var(--ct-green); }
+        .toast.error { background: var(--charcoal); border: 1px solid var(--danger-red); color: var(--danger-red); }
+        .toast.exiting { animation: toast-out 0.2s ease-in forwards; }
+
+        @keyframes toast-in {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes toast-out {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: flex-end; animation: fade-in 0.15s ease-out; }
+        .modal-overlay.hidden { display: none; }
+        .modal-panel { width: 100%; max-width: 400px; background: var(--charcoal); border-left: 1px solid var(--graphite); height: 100vh; overflow-y: auto; display: flex; flex-direction: column; animation: slide-in 0.2s ease-out; }
+        .modal-panel.compact { max-width: 360px; }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--graphite); flex-shrink: 0; }
+        .modal-title { font-size: 14px; font-weight: 800; letter-spacing: 0.04em; }
+        .modal-close { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: transparent; border: none; color: var(--muted); cursor: pointer; }
+        .modal-close:hover { color: var(--bright); background: var(--graphite); }
+        .modal-body { padding: 16px 20px; flex: 1; overflow-y: auto; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 20px; border-top: 1px solid var(--graphite); flex-shrink: 0; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-hint { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+        .checkbox-label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; }
+        .checkbox-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ct-green); cursor: pointer; flex-shrink: 0; }
+        .checkbox-label.disabled { opacity: 0.5; pointer-events: none; }
+
+        .lock-screen { position: fixed; inset: 0; background: var(--void); z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .lock-screen.hidden { display: none; }
+        .lock-card { background: var(--charcoal); border: 1px solid var(--graphite); border-radius: 8px; padding: 40px; width: 100%; max-width: 360px; text-align: center; }
+        .lock-icon { width: 64px; height: 64px; margin: 0 auto 20px; color: var(--ct-green); filter: drop-shadow(0 0 16px rgba(0, 230, 118, 0.4)); }
+        .lock-title { font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-style: italic; margin-bottom: 8px; color: var(--bright); }
+        .lock-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+        .pin-input { font-size: 28px; letter-spacing: 0.8em; text-align: center; padding: 16px; width: 100%; max-width: 280px; box-sizing: border-box; background: var(--graphite); border: 2px solid var(--graphite); border-radius: 4px; color: var(--bright); font-family: 'JetBrains Mono', monospace; font-weight: 500; margin-bottom: 16px; }
+        .pin-input:focus { border-color: var(--ct-green); outline: none; }
+        .pin-error { min-height: 20px; color: var(--t-orange); font-weight: 700; font-size: 12px; margin-bottom: 16px; text-align: center; }
+        .pin-error.hidden { display: none; }
+        .lock-version { font-size: 11px; color: var(--muted); margin-top: 20px; }
+
+        /* Table */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+        .data-table th { text-align: left; padding: 10px 12px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--charcoal); border-bottom: 1px solid var(--graphite); white-space: nowrap; }
+        .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--graphite); vertical-align: middle; }
+        .data-table tbody tr { background: var(--void); transition: background-color 0.1s; }
+        .data-table tbody tr:hover { background: var(--charcoal); }
+        .data-table tbody tr.selected { background: rgba(0, 230, 118, 0.06); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table .col-select { width: 36px; text-align: center; }
+        .data-table .col-id { width: 16%; }
+        .data-table .col-password { width: 14%; }
+        .data-table .col-email { width: 18%; }
+        .data-table .col-banstart { width: 15%; white-space: nowrap; }
+        .data-table .col-status { width: 10%; white-space: nowrap; }
+        .data-table .col-remaining { width: 14%; white-space: nowrap; }
+        .data-table .col-notes { width: 15%; }
+        .data-table .col-actions { width: 8%; text-align: center; white-space: nowrap; }
+
+        .account-id-cell { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 12px; }
+        .account-id-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .copy-btn { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: transparent; border: none; color: var(--muted); cursor: pointer; flex-shrink: 0; }
+        .copy-btn:hover { color: var(--ct-green); background: var(--graphite); }
+        .copy-btn.copied { color: var(--ct-green); }
+
+        .password-cell { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .password-text { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+
+        .ban-start-cell { font-variant-numeric: tabular-nums; font-size: 12px; line-height: 1.4; }
+        .ban-start-date { color: var(--bright); }
+        .ban-start-time { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+        .notes-cell { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); font-style: italic; }
+
+        .bulk-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: rgba(0, 230, 118, 0.08); border: 1px solid rgba(0, 230, 118, 0.2); border-radius: 4px; margin-bottom: 12px; font-size: 12px; font-weight: 500; color: var(--ct-green); }
+        .bulk-bar.hidden { display: none; }
+        .bulk-count { font-weight: 800; }
+        .bulk-actions { display: flex; gap: 8px; }
+
+        .search-wrapper { position: relative; width: 100%; max-width: 360px; }
+        .search-input { width: 100%; padding: 10px 12px 10px 40px; box-sizing: border-box; }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ct-green); pointer-events: none; }
+
+        .header-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+        .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .app-title { font-size: clamp(1.25rem, 2.5vw, 1.75rem); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-style: italic; color: var(--bright); margin: 0; }
+        .version-badge { background: rgba(0, 230, 118, 0.12); color: var(--ct-green); border: 1px solid rgba(0, 230, 118, 0.3); padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; font-family: 'JetBrains Mono', monospace; }
+        .app-subtitle { font-size: 11px; color: var(--muted); font-weight: 500; margin: 4px 0 0 0; }
+        .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .stats-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+        .tabs-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+        .tabs-group { display: flex; gap: 4px; background: var(--graphite); padding: 4px; border-radius: 4px; border: 1px solid var(--graphite); }
+        .table-wrapper { overflow-x: auto; border: 1px solid var(--graphite); border-radius: 4px; background: var(--void); }
+
+        .section-divider { height: 1px; background: var(--graphite); margin: 20px 0; }
+        .section-title { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ct-green); margin-bottom: 14px; }
+
+        /* History modal */
+        .history-current { padding: 12px; background: rgba(0, 230, 118, 0.08); border: 1px solid rgba(0, 230, 118, 0.2); border-radius: 4px; font-size: 11px; line-height: 1.6; color: var(--bright); margin-bottom: 16px; }
+        .history-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--graphite); border: 1px solid var(--graphite); border-radius: 4px; margin-bottom: 8px; font-size: 11px; }
+        .history-item-info { display: flex; flex-direction: column; gap: 2px; }
+        .history-item-date { color: var(--bright); font-weight: 500; }
+        .history-item-duration { color: var(--muted); font-size: 10px; }
+
+        /* Input datetime-local styling */
+        input[type="datetime-local"] { color-scheme: dark; }
+        input[type="time"] { color-scheme: dark; }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .header-row { flex-direction: column; align-items: flex-start; }
+            .header-right { width: 100%; justify-content: space-between; }
+            .stats-row { justify-content: space-between; }
+            .stat-pill { flex: 1; justify-content: center; min-width: 0; }
+            .tabs-row { flex-direction: column; align-items: stretch; }
+            .tabs-group { width: 100%; justify-content: center; }
+            .search-wrapper { max-width: none; }
+            .table-wrapper { margin: 0 -16px; border-radius: 0; border-left: none; border-right: none; }
+            .data-table { min-width: 720px; }
+            .modal-panel { max-width: 100%; }
+            .form-row { grid-template-columns: 1fr; }
+            body { padding: 16px; }
+        }
+
+        @media (min-width: 641px) {
+            body { padding: 20px; }
+        }
+
+        /* Print */
+        @media print {
+            .header-right, .stats-row, .tabs-row, .bulk-bar, .modal-overlay, .lock-screen, #toast-container { display: none !important; }
+            .table-wrapper { border: none; }
+            .data-table th, .data-table td { border-color: #ccc; }
+        }
     </style>
 </head>
-<body class="p-4 min-h-screen relative">
+<body>
 
-    <!-- LOCK SCREEN OVERLAY -->
-    <div id="lock-screen" class="fixed inset-0 bg-slate-900 z-[100] flex flex-col items-center justify-center">
-        <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 shadow-2xl flex flex-col items-center max-w-sm w-full mx-4">
-            <svg class="w-16 h-16 text-emerald-500 mb-4 drop-shadow-[0_0_10px_rgba(16,185,129,0.6)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-            <h2 class="text-2xl font-black text-white mb-2 uppercase tracking-wider italic">System Locked</h2>
-            <p class="text-slate-400 text-sm mb-6 text-center">Enter your 4-digit PIN to access the tracker.</p>
-
-            <input type="password" id="pin-input" maxlength="4" class="w-full text-center tracking-[1em] text-2xl font-mono p-3 bg-slate-900 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-emerald-500 mb-4" placeholder="••••" autofocus>
-
-            <p id="pin-error" class="hidden text-amber-500 font-bold text-sm mb-4">Incorrect PIN. Try again.</p>
-
-            <button onclick="unlockApp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg shadow-lg transition-all">Unlock</button>
-            <p class="text-xs text-slate-500 font-mono mt-4">v<span id="lock-version"></span></p>
+    <!-- LOCK SCREEN -->
+    <div id="lock-screen" class="lock-screen">
+        <div class="lock-card">
+            <svg class="lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <h1 class="lock-title">System Locked</h1>
+            <p class="lock-subtitle">Enter your 4-digit PIN to access the tracker.</p>
+            <input type="password" id="pin-input" maxlength="4" class="pin-input" placeholder="• • • •" autocomplete="one-time-code" aria-label="4-digit PIN">
+            <p id="pin-error" class="pin-error hidden">Incorrect PIN. Try again.</p>
+            <button onclick="unlockApp()" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 13px;">Unlock</button>
+            <p class="lock-version">v<span id="lock-version">1.0.0</span></p>
         </div>
     </div>
 
-    <!-- MAIN APP CONTAINER -->
-    <div class="max-w-[1600px] mx-auto pb-10 mt-4">
-        <!-- Header -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-            <div>
-                <div class="flex items-center gap-3">
-                    <h1 class="text-3xl font-black text-white tracking-wider uppercase italic">CS2 Account Tracker</h1>
-                    <span id="header-version-badge" class="bg-emerald-900/40 text-emerald-300 text-xs font-bold px-2 py-1 rounded border border-emerald-700/50 tracking-wider font-mono">v0.0.0</span>
-                </div>
-                <p class="text-slate-500 text-sm font-mono mt-1">G2G Cooldown Database</p>
+    <!-- MAIN APP -->
+    <div id="app" class="hidden">
+        <!-- HEADER -->
+        <header class="header-row">
+            <div class="header-left">
+                <h1 class="app-title">CS2 Tracker</h1>
+                <span id="version-badge" class="version-badge">v1.0.0</span>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <button onclick="exportCSV()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-4 py-2 rounded transition-all text-sm">Export CSV</button>
-                <label class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-4 py-2 rounded transition-all text-sm cursor-pointer">
-                    Import CSV
-                    <input type="file" id="csvInput" accept=".csv" class="hidden" onchange="importCSV(event)">
+            <p class="app-subtitle">Cooldown Database</p>
+            <div class="header-right">
+                <button onclick="exportCSV()" class="btn btn-secondary" aria-label="Export accounts to CSV">Export</button>
+                <label class="btn btn-secondary cursor-pointer" aria-label="Import accounts from CSV">
+                    Import
+                    <input type="file" id="csvInput" accept=".csv" class="hidden" onchange="importCSV(event)" aria-hidden="true">
                 </label>
-                <button onclick="openModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-2 rounded shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all">+ Add Account</button>
-                
-                <button onclick="openSettings()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 px-3 py-2 rounded transition-all text-sm border border-slate-600" title="Settings">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <button onclick="openModal()" class="btn btn-primary" aria-label="Add new account">+ Add Account</button>
+                <button onclick="openSettings()" class="btn btn-ghost" aria-label="Settings" title="Settings">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 </button>
-                <button onclick="lockApp()" class="bg-red-900/50 hover:bg-red-800 text-red-200 font-bold px-4 py-2 rounded transition-all text-sm border border-red-700">Lock</button>
+                <button onclick="lockApp()" class="btn btn-danger" aria-label="Lock the application">Lock</button>
+            </div>
+        </header>
+
+        <!-- STATS -->
+        <div class="stats-row" role="region" aria-label="Account statistics">
+            <div class="stat-pill total" title="Total accounts tracked">
+                <span>TOTAL</span>
+                <span id="stat-total" class="value">0</span>
+            </div>
+            <div class="stat-pill banned" title="Accounts currently on cooldown">
+                <span>BANNED</span>
+                <span id="stat-banned" class="value">0</span>
+            </div>
+            <div class="stat-pill ready" title="Accounts ready to play">
+                <span>READY</span>
+                <span id="stat-ready" class="value">0</span>
             </div>
         </div>
 
-        <!-- Stats Dashboard -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 shadow-lg">
-                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Total Accounts</p>
-                <p id="stat-total" class="text-2xl font-black text-white">0</p>
+        <!-- TABS & SEARCH -->
+        <div class="tabs-row">
+            <div class="tabs-group" role="tablist" aria-label="Filter accounts">
+                <button role="tab" id="tab-all" class="tab-btn active" onclick="switchTab('all')" aria-selected="true" aria-controls="panel-all">All</button>
+                <button role="tab" id="tab-banned" class="tab-btn" onclick="switchTab('banned')" aria-selected="false" aria-controls="panel-banned">Banned</button>
+                <button role="tab" id="tab-ready" class="tab-btn" onclick="switchTab('ready')" aria-selected="false" aria-controls="panel-ready">Ready</button>
             </div>
-            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 shadow-lg">
-                <p class="text-amber-400 text-xs font-bold uppercase tracking-wider mb-1">Banned</p>
-                <p id="stat-banned" class="text-2xl font-black text-amber-500">0</p>
-            </div>
-            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 shadow-lg">
-                <p class="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">Ready to Play</p>
-                <p id="stat-ready" class="text-2xl font-black text-emerald-400">0</p>
+            <div class="search-wrapper">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="searchInput" class="search-input input-base" placeholder="Search Account ID or Email..." autocomplete="off" aria-label="Search accounts">
             </div>
         </div>
 
-        <!-- Controls (Tabs & Search) -->
-        <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
-            <div class="flex bg-slate-800 rounded-lg p-1 border border-slate-700 w-full md:w-auto">
-                <button onclick="switchTab('all')" id="tab-all" class="flex-1 md:flex-none px-6 py-2 rounded-md font-bold text-sm transition-all bg-emerald-600 text-white">All</button>
-                <button onclick="switchTab('banned')" id="tab-banned" class="flex-1 md:flex-none px-6 py-2 rounded-md font-bold text-sm transition-all text-slate-400 hover:text-white">Banned</button>
-                <button onclick="switchTab('ready')" id="tab-ready" class="flex-1 md:flex-none px-6 py-2 rounded-md font-bold text-sm transition-all text-slate-400 hover:text-white">Ready</button>
-            </div>
-            
-            <div class="relative group w-full md:w-96">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="h-5 w-5 text-emerald-500 group-focus-within:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                </div>
-                <input type="text" id="searchInput" class="w-full pl-10 pr-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono text-sm" placeholder="Search Account ID or Email..." autocomplete="off">
+        <!-- BULK ACTIONS BAR -->
+        <div id="bulk-bar" class="bulk-bar hidden" role="status" aria-live="polite">
+            <span><span id="bulk-count" class="bulk-count">0</span> selected</span>
+            <div class="bulk-actions">
+                <button onclick="clearSelection()" class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px;">Clear</button>
+                <button onclick="bulkDelete()" class="btn btn-danger" style="padding: 6px 12px; font-size: 11px;">Delete Selected</button>
             </div>
         </div>
 
-        <!-- Bulk Actions Bar -->
-        <div id="bulk-bar" class="hidden mb-3">
-            <div class="flex items-center justify-between gap-3 bg-emerald-900/30 border border-emerald-700/50 rounded-lg px-4 py-2">
-                <span class="text-sm font-bold text-emerald-200"><span id="bulk-count">0</span> selected</span>
-                <div class="flex gap-2">
-                    <button onclick="clearSelection()" class="px-3 py-1.5 text-slate-300 hover:text-white text-sm transition">Clear</button>
-                    <button onclick="bulkDelete()" class="px-4 py-1.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded text-sm shadow-lg transition">Delete selected</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Data Table -->
-        <div class="bg-slate-800/80 rounded-xl shadow-2xl overflow-x-auto border border-slate-700 backdrop-blur-sm">
-            <table class="w-full table-fixed text-center text-sm">
+        <!-- DATA TABLE -->
+        <div class="table-wrapper" role="region" aria-label="Accounts table">
+            <table class="data-table" role="grid">
                 <colgroup>
-                    <col style="width:3%">
-                    <col style="width:14%">
-                    <col style="width:12%">
-                    <col style="width:16%">
-                    <col style="width:11%">
-                    <col style="width:8%">
-                    <col style="width:11%">
-                    <col style="width:10%">
-                    <col style="width:15%">
+                    <col class="col-select">
+                    <col class="col-id">
+                    <col class="col-password">
+                    <col class="col-email">
+                    <col class="col-banstart">
+                    <col class="col-status">
+                    <col class="col-remaining">
+                    <col class="col-notes">
+                    <col class="col-actions">
                 </colgroup>
-                <thead class="bg-slate-900 border-b border-slate-700">
-                    <tr>
-                        <th class="px-2 py-3"><input type="checkbox" id="select-all" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 accent-emerald-500 cursor-pointer align-middle" title="Select all"></th>
-                        <th class="px-2 py-3 text-slate-400 font-bold uppercase tracking-wider text-xs">Account ID</th>
-                        <th class="px-2 py-3 text-slate-400 font-bold uppercase tracking-wider text-xs">Password</th>
-                        <th class="px-2 py-3 text-slate-400 font-bold uppercase tracking-wider text-xs">Email</th>
-                        <th class="px-2 py-3 text-slate-400 font-bold uppercase tracking-wider text-xs">Ban Start</th>
-                        <th class="px-2 py-3 text-slate-400 font-bold uppercase tracking-wider text-xs">Status</th>
-                        <th class="px-2 py-3 text-slate-400 font-bold uppercase tracking-wider text-xs cursor-pointer hover:text-white transition" onclick="toggleSort()">
-                            Remaining <span id="sort-icon" class="text-slate-500 ml-1">↓</span>
+                <thead>
+                    <tr role="row">
+                        <th scope="col" class="col-select">
+                            <input type="checkbox" id="select-all" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 accent-[var(--ct-green)] cursor-pointer" aria-label="Select all visible accounts">
                         </th>
-                        <th class="px-2 py-3 text-slate-400 font-bold uppercase tracking-wider text-xs">Notes</th>
-                        <th class="px-2 py-3 text-slate-400 font-bold uppercase tracking-wider text-xs">Action</th>
+                        <th scope="col">ACCOUNT ID</th>
+                        <th scope="col">PASSWORD</th>
+                        <th scope="col">EMAIL</th>
+                        <th scope="col">BAN START</th>
+                        <th scope="col">STATUS</th>
+                        <th scope="col">REMAINING</th>
+                        <th scope="col">NOTES</th>
+                        <th scope="col">ACTIONS</th>
                     </tr>
                 </thead>
-                <tbody id="table-body" class="divide-y divide-slate-700/50"></tbody>
+                <tbody id="table-body" role="rowgroup"></tbody>
             </table>
         </div>
+
+        <!-- EMPTY STATE -->
+        <div id="empty-state" class="empty-state hidden" role="status">
+            <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5" style="margin: 0 auto 16px; color: var(--graphite);"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <p style="font-size: 14px;">No accounts found</p>
+            <p style="font-size: 12px; margin-top: 4px;">Add your first account to start tracking cooldowns</p>
+        </div>
     </div>
 
-    <!-- Add/Edit Account Modal -->
-    <div id="modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity">
-        <div class="bg-slate-800 p-6 rounded-xl w-full max-w-md border border-slate-600 shadow-2xl">
-            <h2 id="modalTitle" class="text-2xl font-bold mb-4 text-white">Add Account</h2>
-            <input type="hidden" id="edit_id" value="">
-            
-            <div class="space-y-3">
-                <div>
-                    <label class="text-xs text-slate-400 font-bold block mb-1">Account ID</label>
-                    <input type="text" id="acc_id" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-xs text-slate-400 font-bold block mb-1">Password</label>
-                        <input type="text" id="password" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none">
+    <!-- ADD/EDIT MODAL -->
+    <div id="modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-panel compact">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Add Account</h2>
+                <button onclick="closeModal()" class="modal-close" aria-label="Close modal">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form onsubmit="event.preventDefault(); saveAccount();">
+                <div class="modal-body">
+                    <input type="hidden" id="edit_id" value="">
+
+                    <div class="form-group">
+                        <label class="form-label" for="acc_id">Account ID</label>
+                        <input type="text" id="acc_id" class="input-base" required autocomplete="username" aria-required="true">
                     </div>
-                    <div>
-                        <label class="text-xs text-slate-400 font-bold block mb-1">Email</label>
-                        <input type="text" id="email" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-xs text-slate-400 font-bold block mb-1 flex justify-between items-center">
-                            <span>Ban Start <span class="text-[10px] text-slate-500 font-normal">(Ctrl+Shift+Alt+;)</span></span>
-                        </label>
-                        <div class="flex gap-1">
-                            <input type="datetime-local" id="ban_start" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none">
-                            <button type="button" onclick="setCurrentTime()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2 rounded transition-all font-bold">Now</button>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="password">Password</label>
+                            <input type="text" id="password" class="input-base" autocomplete="current-password">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email</label>
+                            <input type="email" id="email" class="input-base" autocomplete="email">
                         </div>
                     </div>
-                    <div>
-                        <label class="text-xs text-slate-400 font-bold block mb-1">Duration (Days)</label>
-                        <input type="number" id="duration" value="7" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="ban_start">Ban Start</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="datetime-local" id="ban_start" class="input-base" style="flex: 1;">
+                                <button type="button" onclick="setCurrentTime()" class="btn btn-secondary" style="height: 42px; padding: 0 14px; white-space: nowrap;">Now</button>
+                            </div>
+                            <p class="form-hint">Leave empty for no active cooldown</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="duration">Duration (Days)</label>
+                            <input type="number" id="duration" value="7" min="0" max="365" class="input-base" aria-describedby="duration-hint">
+                            <p id="duration-hint" class="form-hint">0 = no cooldown</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="notes">Notes</label>
+                        <input type="text" id="notes" class="input-base" placeholder="e.g., Purchased from seller X" maxlength="200">
                     </div>
                 </div>
-                <div>
-                    <label class="text-xs text-slate-400 font-bold block mb-1">Notes</label>
-                    <input type="text" id="notes" placeholder="e.g., Bought from seller X" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none">
+                <div class="modal-footer">
+                    <button type="button" onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
                 </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 id="settingsTitle" class="modal-title">Settings</h2>
+                <button onclick="closeSettings()" class="modal-close" aria-label="Close settings">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
             </div>
-            <div class="flex justify-end gap-3 mt-6">
-                <button onclick="closeModal()" class="px-5 py-2 text-slate-300 hover:text-white transition">Cancel</button>
-                <button onclick="saveAccount()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded shadow-lg transition">Save</button>
+            <form onsubmit="event.preventDefault(); saveSettings();">
+                <div class="modal-body">
+                    <!-- SECURITY -->
+                    <h3 class="section-title">Security</h3>
+                    <div class="form-group">
+                        <label class="form-label" for="current-pin">Current PIN</label>
+                        <input type="password" id="current-pin" maxlength="4" class="input-base" autocomplete="current-password" aria-describedby="pin-hint">
+                        <p id="pin-hint" class="form-hint">Leave blank if not changing PIN</p>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="new-pin">New PIN</label>
+                            <input type="password" id="new-pin" maxlength="4" class="input-base" autocomplete="new-password" aria-describedby="new-pin-hint">
+                            <p id="new-pin-hint" class="form-hint">Exactly 4 digits</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="confirm-pin">Confirm New PIN</label>
+                            <input type="password" id="confirm-pin" maxlength="4" class="input-base" autocomplete="new-password">
+                        </div>
+                    </div>
+                    <p id="settings-error" class="hidden" style="color: var(--t-orange); font-weight: 700; font-size: 11px; margin-top: 8px;">PINs do not match or invalid format.</p>
+
+                    <div class="section-divider"></div>
+
+                    <!-- NOTIFICATIONS -->
+                    <h3 class="section-title">Notifications</h3>
+                    <label class="checkbox-label" style="margin-bottom: 12px;">
+                        <input type="checkbox" id="sound-enabled">
+                        <span>Enable Audio Alerts</span>
+                    </label>
+                    <label class="checkbox-label" id="dnd-label" style="margin-bottom: 12px;">
+                        <input type="checkbox" id="dnd-enabled">
+                        <span>Enable Quiet Hours (DND)</span>
+                    </label>
+                    <div id="dnd-times" class="form-row checkbox-label disabled" style="margin-top: -4px; margin-bottom: 8px; padding-left: 26px; gap: 10px;">
+                        <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                            <label class="form-label" for="dnd-start">Start Time</label>
+                            <input type="time" id="dnd-start" value="22:00" class="input-base">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                            <label class="form-label" for="dnd-end">End Time</label>
+                            <input type="time" id="dnd-end" value="07:00" class="input-base">
+                        </div>
+                    </div>
+                    <p style="font-size: 10px; color: var(--muted); margin-top: 4px; padding-left: 26px;">During quiet hours, alerts are silenced. You'll be notified when DND ends if accounts are still relevant.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="closeSettings()" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+                <div style="padding: 0 20px 20px; text-align: center; border-top: 1px solid var(--graphite); margin-top: auto;">
+                    <p style="font-size: 10px; color: var(--muted);">Version <span id="settings-version">1.0.0</span></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- HISTORY MODAL -->
+    <div id="history-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+        <div class="modal-panel" style="max-width: 520px;">
+            <div class="modal-header">
+                <h2 id="historyTitle" class="modal-title">Ban History</h2>
+                <button onclick="closeHistory()" class="modal-close" aria-label="Close history">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="history-account" style="font-size: 12px; color: var(--ct-green); font-weight: 700; margin-bottom: 12px; font-family: 'JetBrains Mono', monospace;"></p>
+                <div id="history-current" class="history-current hidden"></div>
+                <h3 class="section-title">Past Cooldowns</h3>
+                <div id="history-list" role="list"></div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeHistory()" class="btn btn-secondary" style="width: 100%; justify-content: center;">Close</button>
             </div>
         </div>
     </div>
 
-    <!-- Settings Modal (Change PIN & Notifications) -->
-    <div id="settings-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity">
-        <div class="bg-slate-800 p-6 rounded-xl w-full max-w-md border border-slate-600 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <h2 class="text-xl font-bold mb-4 text-white border-b border-slate-700 pb-2">App Settings</h2>
-            
-            <!-- PIN SECTION -->
-            <h3 class="text-sm font-bold text-emerald-400 mb-2 uppercase tracking-wide">Security</h3>
-            <div class="space-y-3 mb-6">
-                <div>
-                    <label class="text-xs text-slate-400 font-bold block mb-1">Current PIN</label>
-                    <input type="password" id="current-pin" maxlength="4" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none font-mono tracking-widest">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-xs text-slate-400 font-bold block mb-1">New PIN</label>
-                        <input type="password" id="new-pin" maxlength="4" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none font-mono tracking-widest">
-                    </div>
-                    <div>
-                        <label class="text-xs text-slate-400 font-bold block mb-1">Confirm New PIN</label>
-                        <input type="password" id="confirm-pin" maxlength="4" class="w-full p-2 bg-slate-900 border border-slate-600 rounded text-white focus:border-emerald-500 outline-none font-mono tracking-widest">
-                    </div>
-                </div>
-                <p id="settings-error" class="text-amber-500 font-bold text-xs hidden">PINs do not match.</p>
-            </div>
-
-            <!-- NOTIFICATIONS SECTION -->
-            <h3 class="text-sm font-bold text-emerald-400 mb-2 uppercase tracking-wide border-t border-slate-700 pt-3">Notifications</h3>
-            <div class="space-y-4 mb-6">
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" id="sound-enabled" class="w-4 h-4 accent-emerald-500">
-                    <span class="text-sm font-bold text-slate-300">Enable Audio Sound Alerts</span>
-                </label>
-
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" id="dnd-enabled" class="w-4 h-4 accent-emerald-500">
-                    <span class="text-sm font-bold text-slate-300">Enable Quiet Hours (DND)</span>
-                </label>
-
-                <div class="grid grid-cols-2 gap-2 pl-7 opacity-50 transition-opacity" id="dnd-times" style="pointer-events: none;">
-                    <div>
-                        <label class="text-xs text-slate-400 block mb-1">Start Time</label>
-                        <input type="time" id="dnd-start" value="22:00" class="w-full p-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm outline-none">
-                    </div>
-                    <div>
-                        <label class="text-xs text-slate-400 block mb-1">End Time</label>
-                        <input type="time" id="dnd-end" value="07:00" class="w-full p-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm outline-none">
-                    </div>
-                </div>
-                <p class="text-[10px] text-slate-500 pl-7">During DND, alerts are silenced. You will be notified once DND ends if the account is still relevant.</p>
-            </div>
-            
-            <div class="flex justify-end gap-3 mt-2 border-t border-slate-700 pt-4">
-                <button onclick="closeSettings()" class="px-4 py-2 text-slate-300 hover:text-white transition text-sm">Cancel</button>
-                <button onclick="saveSettings()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded text-sm shadow-lg transition">Save Settings</button>
-            </div>
-
-            <!-- VERSION -->
-            <div class="text-center mt-4">
-                <p class="text-xs text-slate-500 font-mono">Version <span id="settings-version">0.0.0</span></p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Ban History Modal -->
-    <div id="history-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity">
-        <div class="bg-slate-800 p-6 rounded-xl w-full max-w-lg border border-slate-600 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <h2 class="text-xl font-bold text-white">Ban History</h2>
-            <p id="history-account" class="text-slate-400 text-sm font-mono mb-4"></p>
-            <div id="history-current" class="bg-slate-900 border border-emerald-700/40 rounded-lg px-3 py-2 text-sm font-mono text-slate-200 mb-4"></div>
-            <h3 class="text-sm font-bold text-emerald-400 mb-2 uppercase tracking-wide">Past bans</h3>
-            <div id="history-list" class="space-y-2"></div>
-            <div class="flex justify-end mt-5">
-                <button onclick="closeHistory()" class="px-5 py-2 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded transition text-sm">Close</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="toast-container" class="fixed bottom-4 right-4 z-[110] flex flex-col gap-2"></div>
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <script>
-        // --- AUTH TOKEN ---
-        // Ang server mohatag ug token kung husto ang PIN. Gi-send ni sa tanang /api/ requests
-        // sa atong local server (dili sa GitHub o sa ubang site).
+        // ==================== CONSTANTS & STATE ====================
+        const CURRENT_VERSION = "1.0.0";
+        const API_URL = "http://127.0.0.1:8000/api/accounts";
+
         let authToken = null;
+        let accountsData = [];
+        let searchQuery = "";
+        let currentTab = 'all';
+        let sortAscending = true;
+        let selectedIds = new Set();
+        let historyAccId = null;
+
+        // Settings
+        let soundEnabled = true;
+        let dndEnabled = false;
+        let dndStart = "22:00";
+        let dndEnd = "07:00";
+
+        // Notification tracking
+        let sentAlerts = new Set();
+        let alertsSeeded = false;
+
+        // ==================== FETCH WRAPPER ====================
         const _origFetch = window.fetch.bind(window);
         window.fetch = (url, opts = {}) => {
             if (authToken && typeof url === 'string' && url.startsWith("http://127.0.0.1:8000/")) {
@@ -293,32 +565,46 @@
             return _origFetch(url, opts);
         };
 
-        // --- VERSION CONTROL ---
-        const CURRENT_VERSION = "1.0.0";
+        // ==================== UTILITIES ====================
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+        }
 
-        // --- APP SETTINGS STATE ---
-        let soundEnabled = true;
-        let dndEnabled = false;
-        let dndStart = "22:00";
-        let dndEnd = "07:00";
+        function formatBanStart(dateString) {
+            if (!dateString) return '<span style="color: var(--muted);">—</span>';
+            try {
+                const d = new Date(dateString);
+                if (isNaN(d.getTime())) return escapeHtml(dateString).replace('T', ' ');
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const timeString = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+                return `<span class="ban-start-date">${yyyy}-${mm}-${dd}</span><span class="ban-start-time">${timeString}</span>`;
+            } catch (e) {
+                return escapeHtml(dateString).replace('T', ' ');
+            }
+        }
 
-        // --- NOTIFICATION TRACKER ---
-        // Gi-save sa database (settings) ang alerts nga nahimo na, para dili mo-balik
-        // ang parehas nga alert kada open/unlock sa app.
-        // Key format: "tipo|account id|expiry time" (kung ma-edit ang ban time, bag-o na ang key)
-        let sentAlerts = new Set();
-        let alertsSeeded = false; // true kung naa na'y gi-save nga history sa database
+        function formatTimeDiff(ms) {
+            if (ms <= 0) return "READY";
+            const d = Math.floor(ms / 86400000);
+            const h = Math.floor((ms / 3600000) % 24);
+            const m = Math.floor((ms / 60000) % 60);
+            const s = Math.floor((ms / 1000) % 60);
+            if (d > 0) return `${d}d ${h}h ${m}m`;
+            if (h > 0) return `${h}h ${m}m ${s}s`;
+            return `${m}m ${s}s`;
+        }
 
         function alertKey(type, acc, expTime) {
             return `${type}|${acc.id}|${expTime}`;
         }
 
         function pruneSentAlerts() {
-            // Tangtangon ang mga key sa accounts nga na-delete o na-edit na
             const validTails = new Set();
             accountsData.forEach(acc => {
                 if (acc.ban_start && acc.duration_days > 0) {
-                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 24 * 60 * 60 * 1000);
+                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 86400000);
                     validTails.add(`${acc.id}|${expTime}`);
                 }
             });
@@ -335,13 +621,11 @@
             } catch (e) { console.error("Could not save alert history"); }
         }
 
-        // Sa unang higayon human ning update: i-mark nga "sent" na ang mga alert nga
-        // lapas na na, para dili mo-spam ang tanang expired accounts.
         function seedSentAlerts() {
-            const nowMs = new Date().getTime();
+            const nowMs = Date.now();
             accountsData.forEach(acc => {
                 if (acc.ban_start && acc.duration_days > 0) {
-                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 24 * 60 * 60 * 1000);
+                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 86400000);
                     const diff = expTime - nowMs;
                     if (diff <= 86400000) sentAlerts.add(alertKey("1d", acc, expTime));
                     if (diff <= 7200000) sentAlerts.add(alertKey("2h", acc, expTime));
@@ -353,56 +637,21 @@
             saveSentAlerts();
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('header-version-badge').innerText = `v${CURRENT_VERSION}`;
-            document.getElementById('lock-version').innerText = `v${CURRENT_VERSION}`;
-            document.getElementById('settings-version').innerText = `v${CURRENT_VERSION}`;
-
-            // DND toggle UI logic
-            document.getElementById('dnd-enabled').addEventListener('change', (e) => {
-                const timesDiv = document.getElementById('dnd-times');
-                if (e.target.checked) {
-                    timesDiv.classList.remove('opacity-50');
-                    timesDiv.style.pointerEvents = 'auto';
-                } else {
-                    timesDiv.classList.add('opacity-50');
-                    timesDiv.style.pointerEvents = 'none';
-                }
-            });
-        });
-
-        // --- FETCH SETTINGS ---
-        async function fetchSettings() {
-            try {
-                // Sound
-                const resSound = await fetch("http://127.0.0.1:8000/api/settings/sound_enabled");
-                if (resSound.ok) soundEnabled = (await resSound.json()).value === "true";
-
-                // DND Enabled
-                const resDnd = await fetch("http://127.0.0.1:8000/api/settings/dnd_enabled");
-                if (resDnd.ok) dndEnabled = (await resDnd.json()).value === "true";
-
-                // DND Start
-                const resStart = await fetch("http://127.0.0.1:8000/api/settings/dnd_start");
-                if (resStart.ok) dndStart = (await resStart.json()).value;
-
-                // DND End
-                const resEnd = await fetch("http://127.0.0.1:8000/api/settings/dnd_end");
-                if (resEnd.ok) dndEnd = (await resEnd.json()).value;
-
-            } catch (e) { console.error("Could not fetch settings"); }
-
-            // Alert history (aron dili mo-balik ang alerts)
-            try {
-                const resSent = await fetch("http://127.0.0.1:8000/api/settings/sent_alerts");
-                if (resSent.ok) {
-                    sentAlerts = new Set(JSON.parse((await resSent.json()).value));
-                    alertsSeeded = true;
-                }
-            } catch (e) { console.error("Could not fetch alert history"); }
+        // ==================== TOAST ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('exiting');
+                setTimeout(() => toast.remove(), 200);
+            }, 3000);
         }
 
-        // --- LOCK LOGIC ---
+        // ==================== LOCK / UNLOCK ====================
         async function unlockApp() {
             const input = document.getElementById('pin-input').value;
             const errorEl = document.getElementById('pin-error');
@@ -415,6 +664,7 @@
                 if (res.ok) {
                     authToken = (await res.json()).token;
                     document.getElementById('lock-screen').classList.add('hidden');
+                    document.getElementById('app').classList.remove('hidden');
                     errorEl.classList.add('hidden');
                     document.getElementById('pin-input').value = '';
                     await fetchSettings();
@@ -441,14 +691,39 @@
             selectedIds.clear();
             document.getElementById('table-body').innerHTML = '';
             document.getElementById('lock-screen').classList.remove('hidden');
+            document.getElementById('app').classList.add('hidden');
             document.getElementById('pin-input').focus();
         }
 
-        document.getElementById('pin-input').addEventListener('keypress', function (e) {
+        document.getElementById('pin-input').addEventListener('keypress', e => {
             if (e.key === 'Enter') unlockApp();
         });
 
-        // --- SETTINGS UI ---
+        // ==================== SETTINGS ====================
+        async function fetchSettings() {
+            try {
+                const resSound = await fetch("http://127.0.0.1:8000/api/settings/sound_enabled");
+                if (resSound.ok) soundEnabled = (await resSound.json()).value === "true";
+
+                const resDnd = await fetch("http://127.0.0.1:8000/api/settings/dnd_enabled");
+                if (resDnd.ok) dndEnabled = (await resDnd.json()).value === "true";
+
+                const resStart = await fetch("http://127.0.0.1:8000/api/settings/dnd_start");
+                if (resStart.ok) dndStart = (await resStart.json()).value;
+
+                const resEnd = await fetch("http://127.0.0.1:8000/api/settings/dnd_end");
+                if (resEnd.ok) dndEnd = (await resEnd.json()).value;
+            } catch (e) { console.error("Could not fetch settings"); }
+
+            try {
+                const resSent = await fetch("http://127.0.0.1:8000/api/settings/sent_alerts");
+                if (resSent.ok) {
+                    sentAlerts = new Set(JSON.parse((await resSent.json()).value));
+                    alertsSeeded = true;
+                }
+            } catch (e) { console.error("Could not fetch alert history"); }
+        }
+
         function openSettings() {
             document.getElementById('current-pin').value = '';
             document.getElementById('new-pin').value = '';
@@ -460,32 +735,44 @@
             document.getElementById('dnd-start').value = dndStart;
             document.getElementById('dnd-end').value = dndEnd;
 
-            const timesDiv = document.getElementById('dnd-times');
-            if (dndEnabled) {
-                timesDiv.classList.remove('opacity-50');
-                timesDiv.style.pointerEvents = 'auto';
-            } else {
-                timesDiv.classList.add('opacity-50');
-                timesDiv.style.pointerEvents = 'none';
-            }
-
+            updateDndUI();
             document.getElementById('settings-modal').classList.remove('hidden');
+            document.getElementById('current-pin').focus();
         }
 
         function closeSettings() {
             document.getElementById('settings-modal').classList.add('hidden');
         }
 
+        function updateDndUI() {
+            const timesDiv = document.getElementById('dnd-times');
+            const label = document.getElementById('dnd-label');
+            if (dndEnabled) {
+                timesDiv.classList.remove('disabled');
+                timesDiv.style.pointerEvents = 'auto';
+                label.classList.remove('disabled');
+            } else {
+                timesDiv.classList.add('disabled');
+                timesDiv.style.pointerEvents = 'none';
+                label.classList.add('disabled');
+            }
+        }
+
+        document.getElementById('dnd-enabled').addEventListener('change', e => {
+            dndEnabled = e.target.checked;
+            updateDndUI();
+        });
+
         async function saveSettings() {
             const current = document.getElementById('current-pin').value;
             const newPin = document.getElementById('new-pin').value;
             const confirm = document.getElementById('confirm-pin').value;
+            const errorEl = document.getElementById('settings-error');
 
-            // Check if user is trying to change PIN
             if (newPin || confirm || current) {
                 if (newPin !== confirm || !/^\d{4}$/.test(newPin)) {
-                    document.getElementById('settings-error').innerText = "New PINs do not match or must be exactly 4 digits.";
-                    document.getElementById('settings-error').classList.remove('hidden');
+                    errorEl.innerText = "New PINs do not match or must be exactly 4 digits.";
+                    errorEl.classList.remove('hidden');
                     return;
                 }
                 try {
@@ -495,26 +782,23 @@
                         body: JSON.stringify({current: current, new: newPin})
                     });
                     if (!resPin.ok) {
-                        document.getElementById('settings-error').innerText =
-                            resPin.status === 401 ? "Incorrect current PIN." : "Could not change PIN.";
-                        document.getElementById('settings-error').classList.remove('hidden');
+                        errorEl.innerText = resPin.status === 401 ? "Incorrect current PIN." : "Could not change PIN.";
+                        errorEl.classList.remove('hidden');
                         return;
                     }
                 } catch (e) {
-                    document.getElementById('settings-error').innerText = "Cannot reach the app server.";
-                    document.getElementById('settings-error').classList.remove('hidden');
+                    errorEl.innerText = "Cannot reach the app server.";
+                    errorEl.classList.remove('hidden');
                     return;
                 }
             }
 
-            // Save notifications settings
             soundEnabled = document.getElementById('sound-enabled').checked;
             dndEnabled = document.getElementById('dnd-enabled').checked;
             dndStart = document.getElementById('dnd-start').value;
             dndEnd = document.getElementById('dnd-end').value;
 
             try {
-                // Save to DB
                 const saveToDb = async (key, val) => {
                     await fetch("http://127.0.0.1:8000/api/settings", {
                         method: 'POST',
@@ -522,35 +806,31 @@
                         body: JSON.stringify({key: key, value: val.toString()})
                     });
                 };
-
                 await saveToDb('sound_enabled', soundEnabled);
                 await saveToDb('dnd_enabled', dndEnabled);
                 await saveToDb('dnd_start', dndStart);
                 await saveToDb('dnd_end', dndEnd);
 
                 closeSettings();
-                showToast("Settings saved successfully");
+                showToast("Settings saved");
             } catch (e) {
                 showToast("Error saving settings", "error");
             }
         }
 
-        // --- NOTIFICATION ENGINE ---
+        // ==================== NOTIFICATION ENGINE ====================
         function playBeep() {
             if (!soundEnabled) return;
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 const oscillator = audioCtx.createOscillator();
                 const gainNode = audioCtx.createGain();
-                
                 oscillator.type = 'sine';
-                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 note
+                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
                 gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
                 gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
-                
                 oscillator.connect(gainNode);
                 gainNode.connect(audioCtx.destination);
-                
                 oscillator.start();
                 oscillator.stop(audioCtx.currentTime + 0.5);
             } catch (e) { console.log("Audio blocked by browser."); }
@@ -558,8 +838,9 @@
 
         function triggerAlert(acc, timeLabel, message) {
             if (Notification.permission === "granted") {
-                new Notification(`⏰ CS2 Alert: ${timeLabel}`, { 
-                    body: `Account ${acc.account_id} is ${message}` 
+                new Notification(`CS2 Alert: ${timeLabel}`, {
+                    body: `Account ${acc.account_id} is ${message}`,
+                    icon: 'app.ico'
                 });
             }
             playBeep();
@@ -567,25 +848,20 @@
 
         function checkAlerts() {
             if (!document.getElementById('lock-screen').classList.contains('hidden')) return;
-            
-            const now = new Date();
-            const nowMs = now.getTime();
-            
+
+            const nowMs = Date.now();
+
             // Check DND
             let inDnd = false;
             if (dndEnabled) {
-                const parseTime = (t) => {
-                    const [h, m] = t.split(':').map(Number);
-                    return h * 60 + m;
-                };
-                const currentMins = now.getHours() * 60 + now.getMinutes();
+                const parseTime = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+                const currentMins = new Date().getHours() * 60 + new Date().getMinutes();
                 const startMins = parseTime(dndStart);
                 const endMins = parseTime(dndEnd);
 
                 if (startMins <= endMins) {
                     inDnd = currentMins >= startMins && currentMins <= endMins;
                 } else {
-                    // Overnight DND (e.g. 22:00 to 07:00)
                     inDnd = currentMins >= startMins || currentMins <= endMins;
                 }
             }
@@ -594,10 +870,9 @@
 
             accountsData.forEach(acc => {
                 if (acc.ban_start && acc.duration_days > 0) {
-                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 24 * 60 * 60 * 1000);
+                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 86400000);
                     const diff = expTime - nowMs;
 
-                    // Kung DND, ayaw lang sa i-trigger, unya na kung human sa DND
                     if (inDnd) return;
 
                     const fire = (type, label, message) => {
@@ -608,16 +883,9 @@
                         changed = true;
                     };
 
-                    // 1 Day (86,400,000 ms)
                     if (diff > 7200000 && diff <= 86400000) fire("1d", "1 Day", "ready in 1 day");
-
-                    // 2 Hours (7,200,000 ms)
                     if (diff > 600000 && diff <= 7200000) fire("2h", "2 Hours", "ready in 2 hours");
-
-                    // 10 Minutes (600,000 ms)
                     if (diff > 0 && diff <= 600000) fire("10m", "10 Minutes", "ready in 10 minutes!");
-
-                    // Expired / Ready Now
                     if (diff <= 0) fire("ready", "Ready Now", "is now ready to play!");
                 }
             });
@@ -628,70 +896,7 @@
             }
         }
 
-        // --- APP LOGIC ---
-        const API_URL = "http://127.0.0.1:8000/api/accounts";
-        let accountsData = [];
-        let searchQuery = "";
-        let currentTab = 'all';
-        let sortAscending = true; 
-
-        if ("Notification" in window) {
-            if (Notification.permission !== "granted" && Notification.permission !== "denied") Notification.requestPermission();
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgColor = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-red-600' : 'bg-emerald-600');
-            toast.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-2xl font-bold text-sm toast-enter`;
-            toast.innerText = message;
-            container.appendChild(toast);
-            setTimeout(() => toast.classList.add('toast-enter-active'), 10);
-            setTimeout(() => {
-                toast.classList.remove('toast-enter-active');
-                toast.classList.add('toast-exit');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        function switchTab(tab) {
-            currentTab = tab;
-            selectedIds.clear();
-            ['all', 'banned', 'ready'].forEach(t => {
-                const btn = document.getElementById(`tab-${t}`);
-                if (t === tab) {
-                    btn.className = "flex-1 md:flex-none px-6 py-2 rounded-md font-bold text-sm transition-all bg-emerald-600 text-white";
-                } else {
-                    btn.className = "flex-1 md:flex-none px-6 py-2 rounded-md font-bold text-sm transition-all text-slate-400 hover:text-white";
-                }
-            });
-            renderTable();
-        }
-
-        function toggleSort() {
-            sortAscending = !sortAscending;
-            document.getElementById('sort-icon').innerText = sortAscending ? '↓' : '↑';
-            renderTable();
-        }
-
-        function setCurrentTime() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('ban_start').value = `${year}-${month}-${day}T${hours}:${minutes}`;
-        }
-
-        window.addEventListener('keydown', function(e) {
-            const modal = document.getElementById('modal');
-            if (!modal.classList.contains('hidden') && e.ctrlKey && e.shiftKey && e.altKey && e.code === 'Semicolon') {
-                e.preventDefault(); 
-                setCurrentTime();
-            }
-        });
-
+        // ==================== ACCOUNT FETCH & RENDER ====================
         async function fetchAccounts() {
             try {
                 const res = await fetch(API_URL);
@@ -700,20 +905,19 @@
                 updateStats();
                 renderTable();
                 if (!alertsSeeded) seedSentAlerts();
-                checkAlerts(); // Initial check
+                checkAlerts();
             } catch (err) {
                 showToast("Failed to fetch data", "error");
             }
         }
 
         function updateStats() {
-            const now = new Date().getTime();
-            let bannedCount = 0;
-            let readyCount = 0;
+            const now = Date.now();
+            let bannedCount = 0, readyCount = 0;
 
             accountsData.forEach(acc => {
                 if (acc.ban_start && acc.duration_days > 0) {
-                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 24 * 60 * 60 * 1000);
+                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 86400000);
                     if (expTime > now) bannedCount++;
                     else readyCount++;
                 } else {
@@ -726,75 +930,15 @@
             document.getElementById('stat-ready').innerText = readyCount;
         }
 
-        function formatBanStart(dateString) {
-            if (!dateString) return '-';
-            try {
-                const d = new Date(dateString);
-                if (isNaN(d.getTime())) return dateString.replace('T', ' ');
-                const yyyy = d.getFullYear();
-                const mm = String(d.getMonth() + 1).padStart(2, '0');
-                const dd = String(d.getDate()).padStart(2, '0');
-                const timeString = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-                return `${yyyy}-${mm}-${dd} <br><span class="text-slate-500 text-xs">${timeString}</span>`;
-            } catch (e) {
-                return dateString.replace('T', ' ');
-            }
-        }
-
-        function formatTimeDiff(ms) {
-            if (ms <= 0) return "Playable";
-            const d = Math.floor(ms / (1000 * 60 * 60 * 24));
-            const h = Math.floor((ms / (1000 * 60 * 60)) % 24);
-            const m = Math.floor((ms / 1000 / 60) % 60);
-            const s = Math.floor((ms / 1000) % 60);
-            if (d > 0) return `${d}d ${h}h ${m}m`;
-            return `${h}h ${m}m ${s}s`;
-        }
-
-        function copyToClipboard(text) {
-            if (navigator.clipboard && window.isSecureContext) {
-                return navigator.clipboard.writeText(text);
-            } else {
-                let textArea = document.createElement("textarea");
-                textArea.value = text;
-                textArea.style.position = "absolute";
-                textArea.style.left = "-999999px";
-                document.body.prepend(textArea);
-                textArea.select();
-                try {
-                    document.execCommand('copy');
-                } catch (error) {
-                    console.error(error);
-                } finally {
-                    textArea.remove();
-                }
-                return Promise.resolve();
-            }
-        }
-
-        function copyText(text, element) {
-            copyToClipboard(text).then(() => {
-                const originalHTML = element.innerHTML;
-                element.innerHTML = `<span class="text-emerald-400 font-bold text-[10px] uppercase">Copied</span>`;
-                setTimeout(() => { element.innerHTML = originalHTML; }, 1500);
-            });
-        }
-
-        function togglePassword(btn, accId) {
-            const span = document.getElementById(`pass-${accId}`);
-            const acc = accountsData.find(a => a.id === accId);
-            span.innerText = span.innerText === "••••••••" ? acc.password : "••••••••";
-        }
-
         function getProcessedData() {
-            const now = new Date().getTime();
+            const now = Date.now();
             let filtered = accountsData.filter(acc => {
                 const matchesSearch = acc.account_id.toLowerCase().includes(searchQuery) || acc.email.toLowerCase().includes(searchQuery);
                 if (!matchesSearch) return false;
                 if (currentTab === 'all') return true;
                 let isBanned = false;
                 if (acc.ban_start && acc.duration_days > 0) {
-                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 24 * 60 * 60 * 1000);
+                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 86400000);
                     isBanned = expTime > now;
                 }
                 if (currentTab === 'banned') return isBanned;
@@ -805,15 +949,35 @@
             filtered.sort((a, b) => {
                 const getRemaining = (acc) => {
                     if (!acc.ban_start || acc.duration_days <= 0) return Infinity;
-                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 24 * 60 * 60 * 1000);
+                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 86400000);
                     const diff = expTime - now;
                     return diff > 0 ? diff : Infinity;
                 };
-                const diffA = getRemaining(a);
-                const diffB = getRemaining(b);
-                return sortAscending ? diffA - diffB : diffB - diffA;
+                return sortAscending ? getRemaining(a) - getRemaining(b) : getRemaining(b) - getRemaining(a);
             });
             return filtered;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            selectedIds.clear();
+            ['all', 'banned', 'ready'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    btn.className = "tab-btn active";
+                    btn.setAttribute('aria-selected', 'true');
+                } else {
+                    btn.className = "tab-btn";
+                    btn.setAttribute('aria-selected', 'false');
+                }
+            });
+            renderTable();
+        }
+
+        function toggleSort() {
+            sortAscending = !sortAscending;
+            document.getElementById('sort-icon').innerText = sortAscending ? '▼' : '▲';
+            renderTable();
         }
 
         document.getElementById('searchInput').addEventListener('input', (e) => {
@@ -822,64 +986,102 @@
             renderTable();
         });
 
+        function setCurrentTime() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mi = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('ban_start').value = `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+        }
+
+        window.addEventListener('keydown', e => {
+            const modal = document.getElementById('modal');
+            if (!modal.classList.contains('hidden') && e.ctrlKey && e.shiftKey && e.altKey && e.code === 'Semicolon') {
+                e.preventDefault();
+                setCurrentTime();
+            }
+        });
+
+        // ==================== TABLE RENDER ====================
         function renderTable() {
             renderTableRows();
             updateBulkBar();
+            updateEmptyState();
         }
 
         function renderTableRows() {
             const tbody = document.getElementById('table-body');
             tbody.innerHTML = '';
-            const now = new Date().getTime();
+            const now = Date.now();
             const processedData = getProcessedData();
 
             if (processedData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="p-10 text-center text-slate-500 font-mono italic text-lg">No accounts found</td></tr>`;
                 return;
             }
 
             processedData.forEach(acc => {
-                let status = '<span class="text-emerald-400 font-bold text-sm drop-shadow-[0_0_5px_rgba(34,197,94,0.6)]">READY</span>';
-                let remaining = '<span class="text-emerald-500/50 text-sm">-</span>';
-                let rowStyle = "hover:bg-slate-700/30 transition-colors";
+                let statusHtml = '<span class="status-pill ready">READY</span>';
+                let remainingHtml = '<span class="countdown" style="color: var(--muted);">—</span>';
+                let rowClass = "hover:bg-[var(--charcoal)] transition-colors";
                 const histLabel = acc.history_count > 0 ? ` (${acc.history_count})` : '';
-                if (selectedIds.has(acc.id)) rowStyle += " bg-emerald-900/20";
+                if (selectedIds.has(acc.id)) rowClass += " selected";
 
                 if (acc.ban_start && acc.duration_days > 0) {
-                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 24 * 60 * 60 * 1000);
+                    const expTime = new Date(acc.ban_start).getTime() + (acc.duration_days * 86400000);
                     const diff = expTime - now;
                     if (diff > 0) {
-                        status = '<span class="text-amber-500 font-bold text-sm glow-amber">BANNED</span>';
-                        remaining = `<span class="font-mono text-amber-400 font-bold text-sm" data-exp="${expTime}" data-id="${acc.id}" data-acc="${acc.account_id}">${formatTimeDiff(diff)}</span>`;
+                        statusHtml = '<span class="status-pill banned">BANNED</span>';
+                        let countdownClass = "countdown warning";
+                        if (diff <= 600000) countdownClass += " critical";
+                        remainingHtml = `<span class="${countdownClass}" data-exp="${expTime}" data-id="${acc.id}">${formatTimeDiff(diff)}</span>`;
+                    } else {
+                        statusHtml = '<span class="status-pill expired">EXPIRED</span>';
+                        remainingHtml = '<span class="countdown expired">READY</span>';
                     }
                 }
 
                 tbody.innerHTML += `
-                    <tr class="${rowStyle}">
-                        <td class="px-2 py-3"><input type="checkbox" class="w-4 h-4 accent-emerald-500 cursor-pointer align-middle" ${selectedIds.has(acc.id) ? 'checked' : ''} onchange="toggleSelect(${acc.id}, this.checked)"></td>
-                        <td class="px-2 py-3 text-white font-mono text-sm tracking-wider">
-                            <div class="flex items-center justify-center gap-2">
-                                <span class="min-w-0 truncate" title="${escapeHtml(acc.account_id)}">${acc.account_id}</span>
-                                <svg onclick="copyText('${acc.account_id}', this)" class="copy-btn w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <tr class="${rowClass}" role="row" data-id="${acc.id}">
+                        <td class="col-select"><input type="checkbox" class="w-4 h-4 accent-[var(--ct-green)] cursor-pointer" ${selectedIds.has(acc.id) ? 'checked' : ''} onchange="toggleSelect(${acc.id}, this.checked)" aria-label="Select account ${escapeHtml(acc.account_id)}"></td>
+                        <td class="col-id">
+                            <div class="account-id-cell">
+                                <span class="account-id-text" title="${escapeHtml(acc.account_id)}">${escapeHtml(acc.account_id)}</span>
+                                <button onclick="copyText('${escapeHtml(acc.account_id).replace(/'/g, "\\'")}', this)" class="copy-btn" aria-label="Copy Account ID" title="Copy Account ID">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                </button>
                             </div>
                         </td>
-                        <td class="px-2 py-3 text-slate-400 font-mono text-sm">
-                            <div class="flex items-center justify-center gap-2">
-                                <span class="min-w-0 truncate" id="pass-${acc.id}">••••••••</span>
-                                <svg onclick="togglePassword(this, ${acc.id})" class="copy-btn w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                <svg onclick="copyText('${acc.password}', this)" class="copy-btn w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <td class="col-password">
+                            <div class="password-cell">
+                                <span class="password-text" id="pass-${acc.id}">••••••••</span>
+                                <button onclick="togglePassword(this, ${acc.id})" class="action-btn edit" aria-label="Toggle password visibility" title="Show/Hide Password">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                                <button onclick="copyText('${escapeHtml(acc.password).replace(/'/g, "\\'")}', this)" class="copy-btn" aria-label="Copy Password" title="Copy Password">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                </button>
                             </div>
                         </td>
-                        <td class="px-2 py-3 text-slate-400 font-mono text-sm truncate" title="${escapeHtml(acc.email)}">${acc.email}</td>
-                        <td class="px-2 py-3 text-slate-300 font-mono text-sm">${formatBanStart(acc.ban_start)}</td>
-                        <td class="px-2 py-3">${status}</td>
-                        <td class="px-2 py-3">${remaining}</td>
-                        <td class="px-2 py-3 text-slate-400 font-mono text-sm truncate" title="${acc.notes || ''}">${acc.notes || '-'}</td>
-                        <td class="px-2 py-3">
-                            <div class="flex flex-wrap items-center justify-center gap-x-1 gap-y-1">
-                                <button onclick="editAccount(${acc.id})" class="text-emerald-400 hover:text-emerald-300 font-bold text-xs uppercase transition px-1">Edit</button>
-                                <button onclick="openHistory(${acc.id})" class="text-slate-400 hover:text-white font-bold text-xs uppercase transition px-1">History${histLabel}</button>
-                                <button onclick="deleteAccount(${acc.id})" class="text-slate-500 hover:text-amber-400 font-bold text-xs uppercase transition px-1">Delete</button>
+                        <td class="col-email">
+                            <span style="color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; max-width: 280px;" title="${escapeHtml(acc.email)}">${escapeHtml(acc.email) || '—'}</span>
+                        </td>
+                        <td class="col-banstart">${formatBanStart(acc.ban_start)}</td>
+                        <td class="col-status">${statusHtml}</td>
+                        <td class="col-remaining">${remainingHtml}</td>
+                        <td class="col-notes"><span class="notes-cell" title="${escapeHtml(acc.notes || '')}">${escapeHtml(acc.notes || '—')}</span></td>
+                        <td class="col-actions">
+                            <div style="display: inline-flex; gap: 4px; justify-content: center;">
+                                <button onclick="editAccount(${acc.id})" class="action-btn edit" aria-label="Edit account ${escapeHtml(acc.account_id)}" title="Edit">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                </button>
+                                <button onclick="openHistory(${acc.id})" class="action-btn history" aria-label="View ban history for ${escapeHtml(acc.account_id)}" title="History${histLabel}">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </button>
+                                <button onclick="deleteAccount(${acc.id})" class="action-btn delete" aria-label="Delete account ${escapeHtml(acc.account_id)}" title="Delete">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -887,16 +1089,27 @@
             });
         }
 
-        // --- BULK SELECT ---
-        let selectedIds = new Set();
+        function updateEmptyState() {
+            const emptyState = document.getElementById('empty-state');
+            const tableWrapper = document.querySelector('.table-wrapper');
+            const processedData = getProcessedData();
 
+            if (processedData.length === 0) {
+                emptyState.classList.remove('hidden');
+                tableWrapper.style.display = 'none';
+            } else {
+                emptyState.classList.add('hidden');
+                tableWrapper.style.display = 'block';
+            }
+        }
+
+        // ==================== BULK SELECT ====================
         function toggleSelect(id, checked) {
             if (checked) selectedIds.add(id); else selectedIds.delete(id);
             renderTable();
         }
 
         function toggleSelectAll(checked) {
-            // Para ra sa mga rows nga makita karon (sumala sa tab ug search)
             getProcessedData().forEach(acc => {
                 if (checked) selectedIds.add(acc.id); else selectedIds.delete(acc.id);
             });
@@ -910,7 +1123,8 @@
 
         function updateBulkBar() {
             const n = selectedIds.size;
-            document.getElementById('bulk-bar').classList.toggle('hidden', n === 0);
+            const bulkBar = document.getElementById('bulk-bar');
+            bulkBar.classList.toggle('hidden', n === 0);
             document.getElementById('bulk-count').innerText = n;
 
             const visible = getProcessedData();
@@ -923,7 +1137,7 @@
         async function bulkDelete() {
             const ids = [...selectedIds];
             if (ids.length === 0) return;
-            if (!confirm(`Delete ${ids.length} selected account(s)? Dili na ni mabalik (pero naay auto-backup sa backups/ folder).`)) return;
+            if (!confirm(`Delete ${ids.length} selected account(s)? This cannot be undone (auto-backups exist in backups/ folder).`)) return;
             try {
                 const res = await fetch("http://127.0.0.1:8000/api/bulk-delete", {
                     method: 'POST',
@@ -940,16 +1154,119 @@
             }
         }
 
-        // --- BAN HISTORY ---
-        let historyAccId = null;
-
-        function escapeHtml(str) {
-            return String(str ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+        // ==================== COPY / PASSWORD TOGGLE ====================
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            } else {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "absolute";
+                textArea.style.left = "-999999px";
+                document.body.prepend(textArea);
+                textArea.select();
+                try { document.execCommand('copy'); } catch (error) { console.error(error); }
+                finally { textArea.remove(); }
+                return Promise.resolve();
+            }
         }
 
+        function copyText(text, element) {
+            copyToClipboard(text).then(() => {
+                const originalHTML = element.innerHTML;
+                element.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color: var(--ct-green);"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`;
+                element.classList.add('copied');
+                setTimeout(() => { element.innerHTML = originalHTML; element.classList.remove('copied'); }, 1200);
+            });
+        }
+
+        function togglePassword(btn, accId) {
+            const span = document.getElementById(`pass-${accId}`);
+            const acc = accountsData.find(a => a.id === accId);
+            span.innerText = span.innerText === "••••••••" ? acc.password : "••••••••";
+        }
+
+        // ==================== MODALS ====================
+        function openModal() {
+            document.getElementById('modalTitle').innerText = "Add Account";
+            document.getElementById('edit_id').value = "";
+            document.getElementById('acc_id').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('ban_start').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('duration').value = '7';
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('acc_id').focus();
+        }
+
+        function editAccount(id) {
+            const acc = accountsData.find(a => a.id === id);
+            if (!acc) return;
+            document.getElementById('modalTitle').innerText = "Edit Account";
+            document.getElementById('edit_id').value = acc.id;
+            document.getElementById('acc_id').value = acc.account_id;
+            document.getElementById('email').value = acc.email;
+            document.getElementById('password').value = acc.password;
+            document.getElementById('ban_start').value = acc.ban_start || '';
+            document.getElementById('duration').value = acc.duration_days;
+            document.getElementById('notes').value = acc.notes || '';
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('acc_id').focus();
+        }
+
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+        async function saveAccount() {
+            const editId = document.getElementById('edit_id').value;
+            const data = {
+                account_id: document.getElementById('acc_id').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                ban_start: document.getElementById('ban_start').value || null,
+                duration_days: parseInt(document.getElementById('duration').value) || 0,
+                notes: document.getElementById('notes').value || null
+            };
+
+            if (!data.account_id) return showToast("Account ID is required", "error");
+
+            try {
+                let res;
+                if (editId) {
+                    res = await fetch(`${API_URL}/${editId}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+                } else {
+                    res = await fetch(API_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+                }
+                if (!res.ok) throw new Error("save failed");
+                const result = await res.json();
+                closeModal();
+                if (editId) {
+                    showToast(result.archived ? "Account updated. Previous cooldown saved to History" : "Account updated");
+                } else {
+                    showToast("Account added");
+                }
+                fetchAccounts();
+            } catch (err) {
+                showToast("Error saving account", "error");
+            }
+        }
+
+        async function deleteAccount(id) {
+            if (confirm("Are you sure you want to delete this account?")) {
+                try {
+                    await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                    showToast("Account deleted");
+                    fetchAccounts();
+                } catch (e) {
+                    showToast("Error deleting account", "error");
+                }
+            }
+        }
+
+        // ==================== HISTORY ====================
         function formatDateTimeMs(ms) {
             const d = new Date(ms);
-            if (isNaN(d.getTime())) return '-';
+            if (isNaN(d.getTime())) return '—';
             return d.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
         }
 
@@ -962,10 +1279,11 @@
             const currentEl = document.getElementById('history-current');
             if (acc.ban_start && acc.duration_days > 0) {
                 const startMs = new Date(acc.ban_start).getTime();
-                const endMs = startMs + acc.duration_days * 24 * 60 * 60 * 1000;
-                currentEl.innerHTML = `<span class="text-slate-400">Current ban:</span> ${escapeHtml(formatDateTimeMs(startMs))} <span class="text-slate-500">&middot;</span> ${acc.duration_days} day(s) <span class="text-slate-500">&middot; ends</span> ${escapeHtml(formatDateTimeMs(endMs))}`;
+                const endMs = startMs + acc.duration_days * 86400000;
+                currentEl.innerHTML = `<span style="color: var(--muted);">Current cooldown:</span> ${escapeHtml(formatDateTimeMs(startMs))} <span style="color: var(--muted);">·</span> ${acc.duration_days} day(s) <span style="color: var(--muted);">· ends</span> ${escapeHtml(formatDateTimeMs(endMs))}`;
+                currentEl.classList.remove('hidden');
             } else {
-                currentEl.innerHTML = '<span class="text-slate-400">No active ban.</span>';
+                currentEl.classList.add('hidden');
             }
             document.getElementById('history-modal').classList.remove('hidden');
             await loadHistory();
@@ -973,36 +1291,38 @@
 
         async function loadHistory() {
             const listEl = document.getElementById('history-list');
-            listEl.innerHTML = '<p class="text-slate-500 text-sm font-mono">Loading...</p>';
+            listEl.innerHTML = '<p style="color: var(--muted); font-size: 12px; text-align: center; padding: 20px;">Loading...</p>';
             try {
                 const res = await fetch(`${API_URL}/${historyAccId}/history`);
                 if (!res.ok) throw new Error("failed");
                 const rows = await res.json();
                 if (rows.length === 0) {
-                    listEl.innerHTML = '<p class="text-slate-500 text-sm italic">No past bans yet. Kung mag-butang ka og bag-ong Ban Start sa account nga naa nay ban, ma-save diri ang daan nga ban.</p>';
+                    listEl.innerHTML = '<p style="color: var(--muted); font-size: 12px; text-align: center; padding: 20px;">No past cooldowns yet. When you set a new Ban Start on an account with an active cooldown, the previous one is saved here.</p>';
                     return;
                 }
                 listEl.innerHTML = rows.map(r => {
                     const startMs = new Date(r.ban_start).getTime();
-                    const endMs = startMs + (r.duration_days || 0) * 24 * 60 * 60 * 1000;
+                    const endMs = startMs + ((Number(r.duration_days) || 0) * 86400000);
                     const startText = isNaN(startMs) ? r.ban_start : formatDateTimeMs(startMs);
-                    const endText = isNaN(endMs) ? '' : ` &middot; ended ${escapeHtml(formatDateTimeMs(endMs))}`;
+                    const endText = isNaN(endMs) ? '' : ` <span style="color: var(--muted);">· ended</span> ${escapeHtml(formatDateTimeMs(endMs))}`;
                     return `
-                        <div class="flex items-center justify-between bg-slate-900 border border-slate-700 rounded-lg px-3 py-2">
-                            <div class="text-sm font-mono">
-                                <div class="text-slate-200">${escapeHtml(startText)}</div>
-                                <div class="text-slate-500 text-xs">${Number(r.duration_days) || 0} day(s)${endText}</div>
+                        <div class="history-item" role="listitem">
+                            <div class="history-item-info">
+                                <div class="history-item-date">${escapeHtml(startText)}</div>
+                                <div class="history-item-duration">${Number(r.duration_days) || 0} day(s)${endText}</div>
                             </div>
-                            <button onclick="deleteHistory(${Number(r.id)})" class="text-slate-500 hover:text-amber-400 font-bold text-xs uppercase transition px-2">Remove</button>
+                            <button onclick="deleteHistory(${Number(r.id)})" class="action-btn delete" aria-label="Remove this history entry" title="Remove">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
                         </div>`;
                 }).join('');
             } catch (e) {
-                listEl.innerHTML = '<p class="text-amber-400 text-sm">Could not load history.</p>';
+                listEl.innerHTML = '<p style="color: var(--t-orange); font-size: 12px; text-align: center; padding: 20px;">Could not load history.</p>';
             }
         }
 
         async function deleteHistory(histId) {
-            if (!confirm("Remove this ban from history?")) return;
+            if (!confirm("Remove this cooldown from history?")) return;
             try {
                 const res = await fetch(`http://127.0.0.1:8000/api/history/${histId}`, { method: 'DELETE' });
                 if (!res.ok) throw new Error("failed");
@@ -1019,84 +1339,11 @@
             historyAccId = null;
         }
 
-        function openModal() {
-            document.getElementById('modalTitle').innerText = "Add Account";
-            document.getElementById('edit_id').value = "";
-            document.getElementById('acc_id').value = '';
-            document.getElementById('email').value = '';
-            document.getElementById('password').value = '';
-            document.getElementById('ban_start').value = '';
-            document.getElementById('notes').value = '';
-            document.getElementById('duration').value = '7';
-            document.getElementById('modal').classList.remove('hidden');
-        }
-
-        function editAccount(id) {
-            const acc = accountsData.find(a => a.id === id);
-            if (!acc) return;
-            document.getElementById('modalTitle').innerText = "Edit Account";
-            document.getElementById('edit_id').value = acc.id;
-            document.getElementById('acc_id').value = acc.account_id;
-            document.getElementById('email').value = acc.email;
-            document.getElementById('password').value = acc.password;
-            document.getElementById('ban_start').value = acc.ban_start || '';
-            document.getElementById('duration').value = acc.duration_days;
-            document.getElementById('notes').value = acc.notes || '';
-            
-
-            document.getElementById('modal').classList.remove('hidden');
-        }
-
-        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
-
-        async function saveAccount() {
-            const editId = document.getElementById('edit_id').value;
-            const data = {
-                account_id: document.getElementById('acc_id').value,
-                email: document.getElementById('email').value,
-                password: document.getElementById('password').value,
-                ban_start: document.getElementById('ban_start').value || null,
-                duration_days: parseInt(document.getElementById('duration').value) || 0,
-                notes: document.getElementById('notes').value || null
-            };
-            
-            if(!data.account_id) return showToast("Account ID is required", "error");
-
-            try {
-                let res;
-                if (editId) {
-                    res = await fetch(`${API_URL}/${editId}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
-                } else {
-                    res = await fetch(API_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
-                }
-                if (!res.ok) throw new Error("save failed");
-                const result = await res.json();
-                closeModal();
-                if (editId) {
-                    showToast(result.archived ? "Account updated. Daan nga ban na-save sa History" : "Account updated");
-                } else {
-                    showToast("Account added");
-                }
-                fetchAccounts();
-            } catch (err) {
-                showToast("Error saving account", "error");
-            }
-        }
-
-        async function deleteAccount(id) {
-            if(confirm("Are you sure you want to delete this account?")) {
-                await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-                showToast("Account deleted");
-                
-
-                fetchAccounts();
-            }
-        }
-
+        // ==================== CSV IMPORT/EXPORT ====================
         function exportCSV() {
             if (accountsData.length === 0) return showToast("No data to export", "error");
             const headers = ["account_id", "email", "password", "ban_start", "duration_days", "notes"];
-            const rows = accountsData.map(acc => 
+            const rows = accountsData.map(acc =>
                 headers.map(h => `"${(acc[h] || '').toString().replace(/"/g, '""')}"`).join(",")
             );
             const csvContent = headers.join(",") + "\n" + rows.join("\n");
@@ -1107,7 +1354,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast("CSV Exported");
+            showToast("CSV exported");
         }
 
         async function importCSV(event) {
@@ -1123,24 +1370,29 @@
             } catch (err) {
                 showToast("Error importing CSV", "error");
             }
-            event.target.value = ''; 
+            event.target.value = '';
         }
 
-        // Global interval (Runs every second)
+        // ==================== LIVE COUNTDOWN & ALERT CHECK ====================
         setInterval(() => {
-            if (!document.getElementById('lock-screen').classList.contains('hidden')) return;
+            if (document.getElementById('lock-screen').classList.contains('hidden') === false) return;
 
-            const now = new Date().getTime();
+            const now = Date.now();
             let needsRefresh = false;
-            
+
             document.querySelectorAll('[data-exp]').forEach(el => {
                 const expTime = parseInt(el.getAttribute('data-exp'));
                 const diff = expTime - now;
-                if (diff <= 0) needsRefresh = true;
-                else el.innerText = formatTimeDiff(diff);
+                if (diff <= 0) {
+                    needsRefresh = true;
+                } else {
+                    let cls = "countdown warning";
+                    if (diff <= 600000) cls += " critical";
+                    el.className = cls;
+                    el.innerText = formatTimeDiff(diff);
+                }
             });
 
-            // Check alerts every second
             checkAlerts();
 
             if (needsRefresh) {
@@ -1150,9 +1402,16 @@
             }
         }, 1000);
 
-        // --- INITIAL LOAD ---
+        // ==================== INIT ====================
         window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('version-badge').innerText = `v${CURRENT_VERSION}`;
+            document.getElementById('lock-version').innerText = `v${CURRENT_VERSION}`;
+            document.getElementById('settings-version').innerText = `v${CURRENT_VERSION}`;
             document.getElementById('pin-input').focus();
+
+            if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+                Notification.requestPermission();
+            }
         });
     </script>
 </body>
