@@ -3,14 +3,14 @@ REM ============================================
 REM CS2 Tracker - Build Installer Script
 REM ============================================
 REM Usage: build_installer.bat [version]
-REM Example: build_installer.bat 1.0.1
+REM Example: build_installer.bat 1.1.0
 REM ============================================
 
 setlocal enabledelayedexpansion
 
 REM Get version from argument or use default
 set VERSION=%~1
-if "%VERSION%"=="" set VERSION=1.0.0
+if "%VERSION%"=="" set VERSION=1.1.0
 
 echo ============================================
 echo Building CS2 Tracker Installer v%VERSION%
@@ -20,11 +20,13 @@ REM 1. Clean previous builds
 echo [1/4] Cleaning previous builds...
 if exist dist rmdir /s /q dist
 if exist build rmdir /s /q build
+if exist Output rmdir /s /q Output
 if exist CS2Tracker_Setup_*.exe del /q CS2Tracker_Setup_*.exe
+if exist *.spec.bak del /q *.spec.bak
 
-REM 2. Build with PyInstaller (--onedir mode for DLL reliability)
-echo [2/4] Building with PyInstaller (--onedir)...
-py -m PyInstaller --noconsole --onedir --clean --name "CS2Tracker" --icon="app.ico" --add-data "index.html;." --add-data "app.ico;." desktop_app.py
+REM 2. Build with PyInstaller (uses CS2Tracker.spec for all config)
+echo [2/4] Building with PyInstaller...
+py -m PyInstaller --clean CS2Tracker.spec
 
 if errorlevel 1 (
     echo ERROR: PyInstaller build failed!
@@ -46,11 +48,16 @@ if not exist "dist\CS2Tracker\python312.dll" (
 
 echo Build verified: dist\CS2Tracker\CS2Tracker.exe exists
 
+REM Clean up unused spec files
+echo Cleaning up unused spec files...
+if exist cs2-tracker.spec del /q cs2-tracker.spec
+if exist desktop_app.spec del /q desktop_app.spec
+
 REM 4. Update version in .iss file
 echo [4/4] Compiling Inno Setup installer...
 
 REM Update version placeholders in .iss file
-powershell -Command "(Get-Content CS2Tracker.iss) -replace 'AppVersion=1\.0\.0', 'AppVersion=%VERSION%' -replace 'OutputBaseFilename=CS2Tracker_Setup_v1\.0\.0', 'OutputBaseFilename=CS2Tracker_Setup_v%VERSION%' -replace 'VersionInfoVersion=1\.0\.0', 'VersionInfoVersion=%VERSION%' | Set-Content CS2Tracker.iss"
+powershell -Command "(Get-Content CS2Tracker.iss) -replace 'AppVersion=1\.1\.0', 'AppVersion=%VERSION%' -replace 'OutputBaseFilename=CS2Tracker_Setup_v1\.1\.0', 'OutputBaseFilename=CS2Tracker_Setup_v%VERSION%' -replace 'VersionInfoVersion=1\.1\.0', 'VersionInfoVersion=%VERSION%' | Set-Content CS2Tracker.iss"
 
 REM Compile with Inno Setup (iscc.exe)
 REM Try common Inno Setup locations

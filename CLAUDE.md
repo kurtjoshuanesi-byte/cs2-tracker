@@ -93,6 +93,10 @@ cs2-tracker/
   - Fixed-layout table with monospace data, hairline dividers
   - Inline stat pills (not cards)
   - Player-facing copy ("Cooldown", "Quiet Hours", "Ready to Play")
+- docs/index.html synced with same design system
+- build_installer.bat updated: default version 1.1.0, uses CS2Tracker.spec, cleans Output/, removes unused spec files
+- CS2Tracker.iss updated to v1.1.0
+- Unused spec files (cs2-tracker.spec, desktop_app.spec) to be removed on next build
 
 **Next Step**: Implement priority security fixes (P0/P1):
 1. Force PIN setup on first run (remove hardcoded '1234')

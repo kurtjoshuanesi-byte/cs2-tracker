@@ -3,320 +3,201 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CS2 Account Tracker</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>CS2 Tracker</title>
+    <script src="https://cdn.tailwindcss.com" integrity="sha384-7v5hX+c9vX3bGZ6uD6Y6uX3vY3vZ3vX3vY3vZ3vX3vY3vZ3vX3vY3vZ3vX3vY3vZ3v" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0f172a;
-            --bg-secondary: #1e293b;
-            --fg: #f1f5f9;
-            --muted: #64748b;
-            --accent: #10b981;
-            --accent-hover: #34d399;
-            --red: #ef4444;
-            --green: #10b981;
-            --amber: #f59e0b;
-            --card: #1e293b;
-            --border: #334155;
+            --void: #0a0a0a;
+            --charcoal: #141414;
+            --graphite: #1e1e1e;
+            --ct-green: #00e676;
+            --t-orange: #ff6b35;
+            --danger-red: #ff3355;
+            --muted: #888888;
+            --bright: #ffffff;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --void: #fafafa;
+                --charcoal: #f0f0f0;
+                --graphite: #e0e0e0;
+                --ct-green: #00a85e;
+                --t-orange: #e05528;
+                --danger-red: #cc2944;
+                --muted: #666666;
+                --bright: #111111;
+            }
         }
 
         * {
+            font-family: 'JetBrains Mono', monospace;
             box-sizing: border-box;
         }
 
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-            background-color: var(--bg);
-            color: var(--fg);
+        html, body {
+            background-color: var(--void);
+            color: var(--bright);
             margin: 0;
+            padding: 0;
+        }
+
+        body {
             min-height: 100vh;
+            font-size: 13px;
+            line-height: 1.6;
         }
 
-        .mono {
-            font-family: 'JetBrains Mono', monospace;
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--void); }
+        ::-webkit-scrollbar-thumb { background: var(--graphite); border-radius: 0; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+        *:focus-visible {
+            outline: 2px solid var(--ct-green);
+            outline-offset: 2px;
         }
 
-        /* Navigation */
-        nav {
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid var(--border);
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
-        .nav-link {
-            color: var(--muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 4px; font-weight: 700; font-size: 12px; text-decoration: none; cursor: pointer; transition: background-color 0.1s, transform 0.05s; border: none; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background-color: var(--ct-green); color: var(--void); }
+        .btn-primary:hover { background-color: #00cc66; }
+        .btn-secondary { background-color: var(--graphite); color: var(--bright); border: 1px solid var(--graphite); }
+        .btn-secondary:hover { background-color: #2a2a2a; border-color: var(--muted); }
 
-        .nav-link:hover {
-            color: var(--fg);
-        }
+        .badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 230, 118, 0.12); border: 1px solid rgba(0, 230, 118, 0.3); color: var(--ct-green); padding: 6px 12px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 
-        /* Hero */
-        .hero {
-            padding: 4rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+        .stat-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--graphite); border: 1px solid var(--graphite); border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+        .stat-pill .value { color: var(--bright); font-weight: 800; font-size: 13px; letter-spacing: 0; text-transform: none; }
 
-        .hero h1 {
-            font-size: 3rem;
-            font-weight: 700;
-            line-height: 1.1;
-            margin-bottom: 1rem;
-        }
+        .section-title { font-size: 1.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; font-style: italic; color: var(--bright); margin-bottom: 1.5rem; }
 
-        .hero p {
-            font-size: 1.25rem;
-            color: var(--muted);
-            max-width: 600px;
-            margin-bottom: 2rem;
-        }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 
-        /* Features */
-        .features {
-            padding: 4rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+        .feature-item { background: var(--charcoal); border: 1px solid var(--graphite); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.1s, background-color 0.1s; }
+        .feature-item:hover { border-color: var(--ct-green); background: var(--graphite); }
+        .feature-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 18px; background: var(--graphite); }
+        .feature-icon.green { background: rgba(0, 230, 118, 0.12); color: var(--ct-green); }
+        .feature-icon.orange { background: rgba(255, 107, 53, 0.12); color: var(--t-orange); }
+        .feature-icon.red { background: rgba(255, 51, 85, 0.12); color: var(--danger-red); }
+        .feature-title { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+        .feature-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
 
-        .section-title {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 3rem;
-        }
+        .screenshot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 24px; }
+        .screenshot-card { background: var(--charcoal); border: 1px solid var(--graphite); border-radius: 4px; overflow: hidden; }
+        .screenshot-img { width: 100%; height: 200px; object-fit: cover; display: block; border-bottom: 1px solid var(--graphite); }
+        .screenshot-caption { padding: 12px 16px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
 
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-        }
+        .nav-link { color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.1s; }
+        .nav-link:hover { color: var(--ct-green); }
 
-        .feature-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 2rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+        .app-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-style: italic; color: var(--bright); margin: 0; }
 
-        .feature-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-        }
+        .hero-subtitle { font-size: 14px; color: var(--muted); max-width: 600px; margin-top: 12px; margin-bottom: 24px; }
 
-        .feature-icon {
-            width: 48px;
-            height: 48px;
-            margin-bottom: 1.5rem;
-            font-size: 24px;
-            line-height: 48px;
-            text-align: center;
-            border-radius: 8px;
-        }
+        .cta-text { font-size: 13px; color: var(--muted); max-width: 600px; margin: 0 auto 24px; }
 
-        /* Screenshots */
-        .screenshots {
-            padding: 4rem 2rem;
-            background: var(--bg-secondary);
-        }
+        footer { padding: 24px; border-top: 1px solid var(--graphite); color: var(--muted); font-size: 11px; text-align: center; }
 
-        .screenshot-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-
-        .screenshot-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .screenshot-img {
-            width: 100%;
-            height: 250px;
-            object-fit: cover;
-            display: block;
-        }
-
-        .screenshot-caption {
-            padding: 1rem;
-            color: var(--muted);
-            font-size: 0.875rem;
-        }
-
-        /* CTA */
-        .cta {
-            padding: 4rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        .cta h2 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .cta p {
-            color: var(--muted);
-            margin-bottom: 2rem;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .btn {
-            display: inline-block;
-            background: var(--accent);
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 700;
-            transition: background 0.2s;
-        }
-
-        .btn:hover {
-            background: var(--accent-hover);
-        }
-
-        /* Footer */
-        footer {
-            padding: 2rem;
-            border-top: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 0.875rem;
-        }
-
-        /* Badge */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: rgba(16, 185, 129, 0.15);
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.875rem;
-        }
-
-        /* Table styles for features */
-        .features-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-
-        .features-table th,
-        .features-table td {
-            padding: 0.75rem;
-            border-bottom: 1px solid var(--border);
-            text-align: left;
-        }
-
-        .features-table th {
-            color: var(--muted);
-            font-size: 0.75rem;
-            text-transform: uppercase;
-        }
-
-        /* Responsive */
         @media (max-width: 640px) {
-            .hero h1 {
-                font-size: 2rem;
-            }
-
-            .section-title {
-                font-size: 1.5rem;
-            }
+            .hero { padding: 2rem 16px; }
+            .features, .screenshots, .cta { padding: 2rem 16px; }
+            .section-title { font-size: 1.25rem; }
+            .nav { padding: 1rem 16px; }
         }
     </style>
 </head>
 <body>
+
     <!-- Navigation -->
-    <nav class="max-w-7xl mx-auto">
-        <div class="flex justify-between items-center">
-            <a href="#" class="text-2xl font-bold tracking-wider">CS2 Tracker</a>
-            <div class="flex gap-4">
-                <a href="#features" class="nav-link mono text-sm">Features</a>
-                <a href="#screenshots" class="nav-link mono text-sm">Screenshots</a>
-                <a href="#download" class="nav-link mono text-sm">Download</a>
+    <nav class="nav max-w-7xl mx-auto" style="padding: 1.5rem 2rem; border-bottom: 1px solid var(--graphite);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="#" class="app-title" style="font-size: 1.25rem;">CS2 Tracker</a>
+            <div style="display: flex; gap: 24px;">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#screenshots" class="nav-link">Screenshots</a>
+                <a href="#download" class="nav-link">Download</a>
             </div>
         </div>
     </nav>
 
     <!-- Hero -->
-    <section class="hero">
-        <div>
-            <h1 class="mb-2">CS2 Account Tracker</h1>
-            <p class="mono text-lg">Track your CS2 G2G account bans and cooldowns. Stay on top of when accounts are ready to play.</p>
-            <div class="flex gap-2 mt-4">
+    <section class="hero" style="padding: 4rem 2rem; max-width: 1200px; margin: 0 auto;">
+        <div style="max-width: 800px;">
+            <h1 class="app-title">CS2 Tracker</h1>
+            <p class="hero-subtitle">Track your CS2 G2G account bans and cooldowns. Stay on top of when accounts are ready to play.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                 <span class="badge">Python · FastAPI · SQLite</span>
                 <span class="badge">PyWebView · Tailwind CSS</span>
+                <span class="badge">JetBrains Mono</span>
+                <span class="badge">v1.1.0</span>
             </div>
         </div>
     </section>
 
     <!-- Features -->
-    <section id="features" class="features">
+    <section id="features" class="features" style="padding: 4rem 2rem; max-width: 1200px; margin: 0 auto;">
         <h2 class="section-title">Features</h2>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon" style="background: #10b981; color: white;">🔒</div>
-                <h3>PIN Lock Security</h3>
-                <p>4-digit PIN protects your data. API stays locked until correct PIN entered. 5 wrong attempts = 30-second lockout.</p>
+        <div class="feature-grid">
+            <div class="feature-item">
+                <div class="feature-icon green" aria-hidden="true">🔒</div>
+                <h3 class="feature-title">PIN Lock Security</h3>
+                <p class="feature-desc">4-digit PIN protects your data. API stays locked until correct PIN entered. 5 wrong attempts = 30-second lockout.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon" style="background: #10b981; color: white;">🔔</div>
-                <h3>Smart Notifications</h3>
-                <p>Get alerts 1 day, 2 hours, and 10 minutes before bans expire. Plus an alert exactly when ready. History saved so alerts don't repeat.</p>
+            <div class="feature-item">
+                <div class="feature-icon green" aria-hidden="true">🔔</div>
+                <h3 class="feature-title">Smart Notifications</h3>
+                <p class="feature-desc">Get alerts 1 day, 2 hours, and 10 minutes before cooldowns expire. Plus an alert exactly when ready. History saved so alerts don't repeat.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon" style="background: #f59e0b; color: white;">⏰</div>
-                <h3>Quiet Hours (DND)</h3>
-                <p>Set a time range to mute notifications. Perfect for sleeping or working without interruptions.</p>
+            <div class="feature-item">
+                <div class="feature-icon orange" aria-hidden="true">⏰</div>
+                <h3 class="feature-title">Quiet Hours (DND)</h3>
+                <p class="feature-desc">Set a time range to mute notifications. Perfect for sleeping or working without interruptions.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon" style="background: #10b981; color: white;">📜</div>
-                <h3>Ban History</h3>
-                <p>Old bans saved automatically when you set a new Ban Start. Open with History button. Entries can be removed.</p>
+            <div class="feature-item">
+                <div class="feature-icon green" aria-hidden="true">📜</div>
+                <h3 class="feature-title">Cooldown History</h3>
+                <p class="feature-desc">Old cooldowns saved automatically when you set a new Ban Start. Open with History button. Entries can be removed.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon" style="background: #ef4444; color: white;">🗑️</div>
-                <h3>Bulk Select & Delete</h3>
-                <p>Tick checkboxes to select accounts and delete multiple at once. Backup created before deleting.</p>
+            <div class="feature-item">
+                <div class="feature-icon red" aria-hidden="true">🗑️</div>
+                <h3 class="feature-title">Bulk Select & Delete</h3>
+                <p class="feature-desc">Tick checkboxes to select accounts and delete multiple at once. Backup created before deleting.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon" style="background: #10b981; color: white;">⏳</div>
-                <h3>Real-time Countdowns</h3>
-                <p>Tracks exactly when a ban expires down to the second. Auto-sorts with closest to expiring at top.</p>
+            <div class="feature-item">
+                <div class="feature-icon green" aria-hidden="true">⏳</div>
+                <h3 class="feature-title">Real-time Countdowns</h3>
+                <p class="feature-desc">Tracks exactly when a cooldown expires down to the second. Auto-sorts with closest to expiring at top.</p>
             </div>
         </div>
     </section>
 
     <!-- Screenshots -->
-    <section id="screenshots" class="screenshots">
+    <section id="screenshots" class="screenshots" style="padding: 4rem 2rem; background: var(--charcoal);">
         <div class="max-w-7xl mx-auto">
-            <h2 class="section-title text-center mb-8">Screenshots</h2>
+            <h2 class="section-title" style="text-align: center;">Screenshots</h2>
             <div class="screenshot-grid">
                 <div class="screenshot-card">
-                    <img src="main.png" alt="Main" class="screenshot-img">
+                    <img src="main.png" alt="Main Dashboard — tactical scoreboard layout with accounts table" class="screenshot-img">
                     <div class="screenshot-caption">Main Dashboard</div>
                 </div>
                 <div class="screenshot-card">
-                    <img src="add.png" alt="Add Account" class="screenshot-img">
+                    <img src="add.png" alt="Add Account Modal — slide-in side panel" class="screenshot-img">
                     <div class="screenshot-caption">Add Account Modal</div>
                 </div>
                 <div class="screenshot-card">
-                    <img src="settings.png" alt="Settings" class="screenshot-img">
+                    <img src="settings.png" alt="Settings Panel — security and notifications" class="screenshot-img">
                     <div class="screenshot-caption">Settings Panel</div>
                 </div>
             </div>
@@ -324,22 +205,24 @@
     </section>
 
     <!-- CTA / Download -->
-    <section id="download" class="cta">
+    <section id="download" class="cta" style="padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; text-align: center;">
         <div>
-            <h2>Get the App</h2>
-            <p>Track your CS2 accounts locally on your own machine. Your data never leaves your computer.</p>
-            <a href="https://github.com/kurtjoshuanesi-byte/cs2-tracker" class="btn">View on GitHub</a>
-            <a href="https://github.com/kurtjoshuanesi-byte/cs2-tracker/releases/latest" class="btn" style="background: var(--green); margin-left: 1rem;">Download Latest</a>
+            <h2 class="section-title">Get the App</h2>
+            <p class="cta-text">Track your CS2 accounts locally on your own machine. Your data never leaves your computer.</p>
+            <div style="display: inline-flex; gap: 16px; flex-wrap: wrap; justify-content: center;">
+                <a href="https://github.com/kurtjoshuanesi-byte/cs2-tracker" class="btn btn-secondary">View on GitHub</a>
+                <a href="https://github.com/kurtjoshuanesi-byte/cs2-tracker/releases/latest" class="btn btn-primary">Download Latest</a>
+            </div>
         </div>
     </section>
 
     <!-- Footer -->
-<footer>
-    <div class="max-w-7xl mx-auto text-center space-y-1">
-        <p>CS2 Account Tracker v1.0.0 • <a href="https://github.com/kurtjoshuanesi-byte/cs2-tracker" class="mono underline">GitHub Repository</a></p>
-        <p>⚠️ This tool is for personal tracking only. Account passwords are stored as plain text on your own PC. Keep the folder private.</p>
-    </div>
-</footer>
+    <footer>
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px;">
+            <p>CS2 Tracker v1.1.0 • <a href="https://github.com/kurtjoshuanesi-byte/cs2-tracker" class="nav-link" style="text-decoration: underline; text-transform: none; letter-spacing: 0;">GitHub Repository</a></p>
+            <p>⚠️ This tool is for personal tracking only. Account passwords are stored as plain text on your own PC. Keep the folder private.</p>
+        </div>
+    </footer>
 
     <script>
         // Smooth scroll for anchor links

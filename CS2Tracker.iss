@@ -4,14 +4,14 @@
 
 [Setup]
 AppName=CS2 Account Tracker
-AppVersion=1.0.0
+AppVersion=1.1.0
 AppPublisher=kurtjoshuanesi-byte
 AppPublisherURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
 AppSupportURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
 AppUpdatesURL=https://github.com/kurtjoshuanesi-byte/cs2-tracker
 DefaultDirName={commonpf}\CS2 Account Tracker
 DefaultGroupName=CS2 Account Tracker
-OutputBaseFilename=CS2Tracker_Setup_v1.0.0
+OutputBaseFilename=CS2Tracker_Setup_v1.1.0
 Compression=lzma/ultra64
 SolidCompression=yes
 WizardStyle=modern
@@ -32,7 +32,7 @@ ArchitecturesInstallIn64BitMode=x64os
 ArchitecturesAllowed=x64os
 
 ; Version Info
-VersionInfoVersion=1.0.0
+VersionInfoVersion=1.1.0
 VersionInfoCompany=kurtjoshuanesi-byte
 VersionInfoDescription=CS2 Account Tracker
 VersionInfoCopyright=Copyright © 2026 kurtjoshuanesi-byte
