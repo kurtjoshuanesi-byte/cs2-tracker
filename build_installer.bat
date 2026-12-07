@@ -56,8 +56,8 @@ if exist desktop_app.spec del /q desktop_app.spec
 REM 4. Update version in .iss file
 echo [4/4] Compiling Inno Setup installer...
 
-REM Update version placeholders in .iss file
-powershell -Command "(Get-Content CS2Tracker.iss) -replace 'AppVersion=1\.1\.0', 'AppVersion=%VERSION%' -replace 'OutputBaseFilename=CS2Tracker_Setup_v1\.1\.0', 'OutputBaseFilename=CS2Tracker_Setup_v%VERSION%' -replace 'VersionInfoVersion=1\.1\.0', 'VersionInfoVersion=%VERSION%' | Set-Content CS2Tracker.iss"
+REM Update version placeholders in .iss file (matches any existing version)
+powershell -Command "(Get-Content CS2Tracker.iss) -replace 'AppVersion=\d+\.\d+\.\d+', 'AppVersion=%VERSION%' -replace 'OutputBaseFilename=CS2Tracker_Setup_v[\d\.]+', 'OutputBaseFilename=CS2Tracker_Setup_v%VERSION%' -replace 'VersionInfoVersion=\d+\.\d+\.\d+', 'VersionInfoVersion=%VERSION%' | Set-Content CS2Tracker.iss"
 
 REM Compile with Inno Setup (iscc.exe)
 REM Try common Inno Setup locations
