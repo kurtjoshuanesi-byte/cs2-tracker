@@ -97,4 +97,17 @@ echo 3. Generate SHA256: certutil -hashfile CS2Tracker_Setup_v%VERSION%.exe SHA2
 
 dir CS2Tracker_Setup_v%VERSION%.exe
 
+REM 6. Clean up temporary build folders (keep only the final installer)
+echo.
+echo [6/6] Cleaning up temporary build folders...
+if exist dist rmdir /s /q dist
+if exist build rmdir /s /q build
+if exist Output rmdir /s /q Output
+
+echo.
+echo ============================================
+echo BUILD COMPLETE - Clean workspace!
+echo ============================================
+echo Only the installer remains: CS2Tracker_Setup_v%VERSION%.exe
+
 endlocal

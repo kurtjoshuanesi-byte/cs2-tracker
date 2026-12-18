@@ -6,3 +6,4 @@ pystray
 Pillow
 requests
 win10toast
+cryptography
